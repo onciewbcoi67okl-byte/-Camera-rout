@@ -75,7 +75,7 @@ select{background:#21262d;color:#fff;border:1px solid #30363d;border-radius:8px;
   <button id="addIgnore" class="off">ارسم منطقة تجاهل</button>
   <button id="clearZones" class="danger">امسح كل المناطق</button>
   <br>
-  <label>حساسية كشف الشخص <input type="range" id="conf" min="30" max="85" value="50"> <span id="confVal">50%</span></label>
+  <label>حساسية كشف الشخص <input type="range" id="conf" min="30" max="85" value="35"> <span id="confVal">35%</span></label>
 </div>
 
 <div class="panel">
@@ -87,6 +87,7 @@ select{background:#21262d;color:#fff;border:1px solid #30363d;border-radius:8px;
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const video=$('cam'),canvas=$('draw'),ctx=canvas.getContext('2d');
@@ -98,6 +99,7 @@ let prevFrame=null;const mCan=document.createElement('canvas'),mCtx=mCan.getCont
 let myFace=null,faceReady=false,knownInside=false,lastFaceAt=0;
 try{const f=localStorage.getItem('myFace');if(f)myFace=new Float32Array(JSON.parse(f));}catch(e){}
 let ringChunks=[],ringRec=null,frames=0,fpsAt=Date.now();
+let poseDetector=null,lastPoseAt=0,poseBox=null;
 
 setInterval(()=>{
   const n=new Date();
@@ -247,6 +249,27 @@ async function checkFace(count){
     knownInside=false;
   }catch(e){}
 }
+async function checkPose(){
+  if(Date.now()-lastPoseAt<300)return;
+  lastPoseAt=Date.now();
+  try{
+    if(!poseDetector)poseDetector=await poseDetection.createDetector(
+      poseDetection.SupportedModels.MoveNet,{modelType:poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING});
+    const poses=await poseDetector.estimatePoses(video);
+    if(poses.length&&poses[0].keypoints){
+      const pts=poses[0].keypoints.filter(k=>k.score>.25);
+      if(pts.length>=3){
+        const xs=pts.map(k=>k.x),ys=pts.map(k=>k.y);
+        const pad=40;
+        poseBox={x:Math.max(0,Math.min(...xs)-pad),y:Math.max(0,Math.min(...ys)-pad),
+          w:Math.min(...xs)+pad<canvas.width?Math.max(...xs)-Math.min(...xs)+pad*2:canvas.width-Math.min(...xs)+pad,
+          h:Math.max(...ys)-Math.min(...ys)+pad*2,pts};
+        return;
+      }
+    }
+    poseBox=null;
+  }catch(e){poseBox=null;}
+}
 function drawZones(){
   zones.forEach(z=>{
     ctx.strokeStyle='#f0b429';ctx.lineWidth=3;ctx.setLineDash([10,6]);
@@ -289,6 +312,14 @@ async function loop(){
       ctx.fillStyle='#58a6ff';ctx.font='20px sans-serif';ctx.fillText(p.class,x,y-5);
     }
   });
+  checkPose();
+  if(people.length===0&&poseBox){
+    people.push({bbox:[poseBox.x,poseBox.y,poseBox.w,poseBox.h],score:.9,zone:zoneOf([poseBox.x,poseBox.y,poseBox.w,poseBox.h])||'الكل',pose:true});
+  }
+  if(poseBox){
+    ctx.fillStyle='#00e5ff';
+    poseBox.pts.forEach(k=>{ctx.beginPath();ctx.arc(k.x,k.y,5,0,7);ctx.fill();});
+  }
   const seen=new Set();
   people.forEach(p=>{
     let best=null,bestV=.25;
@@ -354,7 +385,7 @@ $('start').onclick=async e=>{
     $('status').textContent='بشغل الكاميرا وبحمل الذكاء الاصطناعي...';
     if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
     await startCamera();
-    if(!model){await tf.ready();model=await cocoSsd.load({base:'lite_mobilenet_v2'});}
+    if(!model){await tf.ready();model=await cocoSsd.load({base:'mobilenet_v2'});}
     running=true;e.target.textContent='إيقاف المراقبة';$('dot').classList.add('live');loop();
   }catch(err){
     const msgs={NotAllowedError:'المتصفح رفض إذن الكاميرا. اضغط علامة القفل جنب الرابط وخلي الكاميرا سماح، وحدث الصفحة',
