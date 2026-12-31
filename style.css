@@ -1,534 +1,1027 @@
-/* =========================================================
-   IRFAN SMART CAMERA 4.0 PRO — Security Dashboard Theme
-   ========================================================= */
-
-:root {
-  --bg: #070a0f;
-  --bg-glow: rgba(31, 111, 235, 0.08);
-  --panel: rgba(17, 22, 29, 0.92);
-  --card: #0d1117;
-  --card-hover: #131922;
-  --border: #21262d;
-  --border-strong: #30363d;
-
-  --text: #e6edf3;
-  --muted: #8b949e;
-
-  --blue: #1f6feb;
-  --blue-glow: rgba(31, 111, 235, 0.35);
-  --green: #238636;
-  --green-bright: #3fb950;
-  --red: #da3633;
-  --red-bright: #f85149;
-  --amber: #f0b429;
-  --accent: #58a6ff;
-
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --shadow-lg: 0 16px 42px rgba(0, 0, 0, 0.55);
-  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
-  --transition: 0.18s ease;
-}
-
-* {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  font-family: system-ui, 'Segoe UI', Tahoma, sans-serif;
-  background:
-    radial-gradient(circle at 50% 0%, var(--bg-glow), transparent 45%),
-    var(--bg);
-  color: var(--text);
-  margin: 0;
-  padding: 16px 14px 36px;
-  line-height: 1.5;
-  min-height: 100vh;
-}
-
-/* --- الهيدر والشريط العلوي --- */
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  max-width: 980px;
-  margin: 0 auto 6px;
-  padding: 10px 14px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  backdrop-filter: blur(10px);
-  flex-wrap: wrap;
-  gap: 8px;
-  box-shadow: var(--shadow-sm);
-}
-
-h1 {
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-#date {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-/* مؤشر البث الحي */
-.dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--red-bright);
-  display: inline-block;
-  flex-shrink: 0;
-  transition: background var(--transition), box-shadow var(--transition);
-}
-
-.dot.live {
-  background: var(--green-bright);
-  box-shadow: 0 0 10px var(--green-bright);
-  animation: livePulse 1.6s infinite ease-in-out;
-}
-
-@keyframes livePulse {
-  0%, 100% {
-    box-shadow: 0 0 6px var(--green-bright), 0 0 0 0 rgba(63, 185, 80, 0.55);
-  }
-  50% {
-    box-shadow: 0 0 14px var(--green-bright), 0 0 0 6px rgba(63, 185, 80, 0);
-  }
-}
-
-/* شريط الحالة */
-#status {
-  text-align: center;
-  font-size: 14px;
-  min-height: 24px;
-  margin: 10px auto;
-  padding: 8px 14px;
-  max-width: 980px;
-  color: #c9d1d9;
-  background: rgba(13, 17, 23, 0.85);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-}
-
-/* --- شاشة الكاميرا والـ Canvas --- */
-#wrap {
-  position: relative;
-  max-width: 980px;
-  margin: 12px auto;
-  background: #000;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-lg);
-}
-
-video {
-  width: 100%;
-  display: block;
-  object-fit: cover;
-}
-
-#draw {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  touch-action: none;
-  cursor: crosshair;
-}
-
-#hud,
-#clock {
-  position: absolute;
-  top: 12px;
-  background: rgba(7, 10, 15, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: var(--text);
-  padding: 6px 13px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  backdrop-filter: blur(8px);
-  pointer-events: none;
-}
-
-#hud {
-  right: 12px;
-}
-
-#clock {
-  left: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
-/* --- اللوحات والكروت --- */
-.panel {
-  max-width: 980px;
-  margin: 12px auto;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 16px;
-  backdrop-filter: blur(10px);
-  box-shadow: var(--shadow-sm);
-}
-
-/* الإحصائيات */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-  gap: 10px;
-}
-
-.stat {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 12px 10px;
-  text-align: center;
-  font-size: 13px;
-  color: var(--muted);
-  transition: border-color var(--transition), transform var(--transition);
-}
-
-.stat:hover {
-  border-color: var(--border-strong);
-  transform: translateY(-1px);
-}
-
-.stat b {
-  font-size: 24px;
-  font-weight: 700;
-  display: block;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-  margin-bottom: 2px;
-}
-
-/* --- الصفوف والأزرار --- */
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.row:last-child {
-  margin-bottom: 0;
-}
-
-button,
-.file-btn {
-  background: var(--blue);
-  color: #fff;
-  border: 1px solid transparent;
-  padding: 11px 16px;
-  border-radius: var(--radius-md);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  flex: 1 1 140px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  transition: filter var(--transition), transform var(--transition), background var(--transition), border-color var(--transition);
-}
-
-button:hover,
-.file-btn:hover {
-  filter: brightness(1.12);
-}
-
-button:active,
-.file-btn:active {
-  transform: scale(0.98);
-}
-
-button:focus-visible,
-.file-btn:focus-visible,
-input:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-button.on {
-  background: var(--green);
-  border-color: rgba(63, 185, 80, 0.35);
-}
-
-button.off,
-.file-btn {
-  background: #21262d;
-  color: #c9d1d9;
-  border-color: var(--border-strong);
-}
-
-button.off:hover,
-.file-btn:hover {
-  background: #293038;
-  color: #fff;
-}
-
-button.danger {
-  background: var(--red);
-  border-color: rgba(248, 81, 73, 0.35);
-}
-
-button.sm {
-  flex: 0 0 auto;
-  padding: 5px 10px;
-  font-size: 12px;
-  border-radius: var(--radius-sm);
-}
-
-#start {
-  flex: 1 1 100%;
-  font-size: 17px;
-  padding: 15px 18px;
-  box-shadow: 0 6px 20px var(--blue-glow);
-}
-
-/* --- الحقول والتسميات --- */
-label {
-  font-size: 13px;
-  color: #c9d1d9;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-
-input[type=range] {
-  vertical-align: middle;
-  accent-color: var(--blue);
-  cursor: pointer;
-}
-
-input[type=checkbox] {
-  accent-color: var(--blue);
-  width: 15px;
-  height: 15px;
-  cursor: pointer;
-}
-
-input[type=text],
-input[type=password],
-input[type=time],
-input[type=number],
-select {
-  background: var(--card);
-  color: var(--text);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  padding: 8px 11px;
-  font-size: 13px;
-  transition: border-color var(--transition);
-}
-
-input[type=text]:hover,
-input[type=password]:hover,
-input[type=time]:hover,
-input[type=number]:hover,
-select:hover {
-  border-color: #484f58;
-}
-
-/* --- شرائح المناطق (Chips) --- */
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.chip {
-  background: var(--card);
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  padding: 5px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.chip.ignore {
-  border-color: rgba(248, 81, 73, 0.7);
-  color: #ff7b72;
-  background: rgba(218, 54, 51, 0.08);
-}
-
-.chip.zone {
-  border-color: rgba(240, 180, 41, 0.75);
-  color: var(--amber);
-  background: rgba(240, 180, 41, 0.08);
-}
-
-.chip button {
-  flex: 0 0 auto;
-  width: auto;
-  min-width: unset;
-  background: transparent;
-  border: 0;
-  color: inherit;
-  padding: 0 4px;
-  font-size: 16px;
-  line-height: 1;
-}
-
-.chip button:hover {
-  filter: brightness(1.3);
-}
-
-/* --- سجل الأحداث --- */
-#log {
-  max-height: 400px;
-  overflow-y: auto;
-  margin-top: 12px;
-  padding-left: 4px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-}
-
-#log::-webkit-scrollbar {
-  width: 7px;
-}
-
-#log::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 999px;
-}
-
-#log::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.ev {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  border-bottom: 1px solid var(--border);
-  padding: 12px 8px;
-  border-radius: var(--radius-sm);
-  transition: background var(--transition);
-}
-
-.ev:hover {
-  background: var(--card-hover);
-}
-
-.ev:last-child {
-  border-bottom: 0;
-}
-
-.ev-media {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  flex-shrink: 0;
-}
-
-.ev img,
-.ev video {
-  width: 136px;
-  border-radius: var(--radius-sm);
-  background: #000;
-  border: 1px solid var(--border);
-}
-
-.ev-body {
-  flex: 1;
-  min-width: 160px;
-}
-
-.ev-meta {
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: 3px;
-}
-
-.tag {
-  background: var(--blue);
-  color: #fff;
-  border-radius: 999px;
-  padding: 2px 9px;
-  font-size: 11px;
-  font-weight: 600;
-  margin-right: 6px;
-  display: inline-block;
-}
-
-.tag.owner {
-  background: var(--green);
-}
-
-.tag.alert {
-  background: var(--red);
-}
-
-hr.sep,
-.sep {
-  border: 0;
-  border-top: 1px solid var(--border);
-  margin: 16px 0;
-}
-
-/* --- التجاوب مع الموبايل --- */
-@media (max-width: 600px) {
-  body {
-    padding: 10px 10px 28px;
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IRFAN SMART CAMERA 7.6</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+
+<header>
+  <h1><span class="dot" id="dot"></span>IRFAN SMART CAMERA</h1>
+  <div id="date"></div>
+</header>
+
+<div id="status">اضغط «تشغيل المراقبة» للبدء (معالجة محلية 100%)</div>
+
+<div id="wrap">
+  <video id="cam" autoplay playsinline muted></video>
+  <canvas id="heat" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0.65;display:none"></canvas>
+  <canvas id="draw"></canvas>
+  <div id="hud">متوقفة</div>
+  <div id="clock"></div>
+</div>
+
+<div class="panel stats">
+  <div class="stat"><b id="nowCount">0</b>أشخاص الآن</div>
+  <div class="stat"><b id="enterCount">0</b>مرات الدخول</div>
+  <div class="stat"><b id="crossCount">0</b>عبور الخط</div>
+  <div class="stat"><b id="motionPct">0%</b>الحركة</div>
+  <div class="stat"><b id="fps">0</b>لقطة/ثانية</div>
+  <div class="stat"><b id="rttVal">-</b>زمن البث (ms)</div>
+  <div class="stat"><b id="abrMode">تلقائي</b>جودة الشبكة</div>
+</div>
+
+<div class="panel">
+  <div class="row">
+    <button id="start">تشغيل المراقبة</button>
+    <button id="front" class="off">الكاميرا: خلفية</button>
+    <select id="camList" style="display:none"></select>
+    <button id="night" class="off">وضع الليل</button>
+    <button id="heatToggle" class="off">خريطة الحرارة</button>
+    <button id="objWatchToggle" class="on">أجسام متروكة</button>
+    <button id="poseToggle" class="on">كشف السقوط</button>
+    <button id="privacyBlur" class="off">تمويه المجهول</button>
+    <button id="learnFace" class="off">حفظ الوجه</button>
+    <button id="forgetFace" class="off">نسيان الوجه</button>
+  </div>
+
+  <div class="row">
+    <button id="startBroadcast" class="off">بث للابتوب</button>
+    <button id="receiveBroadcast" class="off">استقبال البث</button>
+    <button id="stopBroadcast" class="danger">قطع البث</button>
+    <input id="broadcastCode" type="text" placeholder="كود البث" style="max-width:170px">
+    <select id="streamQuality">
+      <option value="auto" selected>تلقائي (حتى 30fps)</option>
+      <option value="ultra">فائق HD</option>
+      <option value="high">عالي 30fps</option>
+      <option value="med">متوازن 30fps</option>
+      <option value="low">توفير 24fps</option>
+    </select>
+    <div id="broadcastStatus" style="width:100%;font-size:12px;color:#64748b"></div>
+    <div id="remoteControls" class="row" style="display:none;width:100%">
+      <button id="remoteFlip" class="off sm">تبديل الكاميرا</button>
+      <button id="remoteNight" class="off sm">الليل</button>
+      <button id="remoteHeat" class="off sm">الحرارة</button>
+      <button id="remoteSnap" class="off sm">لقطة</button>
+      <button id="remotePiP" class="off sm">PiP</button>
+      <button id="remoteMute" class="off sm">إلغاء الكتم</button>
+    </div>
+    <video id="remoteVideo" autoplay playsinline muted style="width:100%;display:none;border-radius:12px;background:#0f172a"></video>
+  </div>
+
+  <div class="row">
+    <select id="zoneName">
+      <option>الباب</option>
+      <option>الشباك</option>
+      <option>المكتب</option>
+      <option>السرير</option>
+      <option>منطقة عامة</option>
+    </select>
+    <label><input type="checkbox" id="zoneClip" checked> فيديو</label>
+    <button id="addZone" class="off">منطقة مراقبة</button>
+    <button id="addIgnore" class="off">منطقة تجاهل</button>
+    <button id="addTripwire" class="off">خط عبور</button>
+    <button id="clearZones" class="danger">مسح المناطق</button>
+    <div id="zoneList" class="chips" style="width:100%;margin-top:4px"></div>
+  </div>
+
+  <div class="row">
+    <label>الكشف <input type="range" id="conf" min="30" max="85" value="42"> <span id="confVal">42%</span></label>
+    <label>الوجه <input type="range" id="faceThresh" min="35" max="70" value="52"> <span id="faceThreshVal">0.52</span></label>
+    <label>بقاء (ث) <input type="number" id="loiterSec" min="5" max="120" value="20" style="width:68px"></label>
+    <label>ثبات (ث) <input type="number" id="objHoldSec" min="8" max="120" value="25" style="width:68px"></label>
+    <label>تهدئة (ث) <input type="number" id="cooldown" min="2" max="120" value="6" style="width:64px"></label>
+    <label>معايرة (ث) <input type="number" id="warmupSec" min="0" max="10" value="3" style="width:60px"></label>
+    <label><input type="checkbox" id="schedOn"> جدول</label>
+    <input type="time" id="schedFrom" value="22:00">
+    <input type="time" id="schedTo" value="07:00">
+  </div>
+</div>
+
+<div class="panel">
+  <div class="row">
+    <b>سجل الأحداث (SHA-256)</b>
+    <select id="logFilter">
+      <option value="all">الكل</option>
+      <option value="alert">تنبيهات</option>
+      <option value="owner">معروف</option>
+      <option value="fall">سقوط</option>
+      <option value="object">أجسام</option>
+    </select>
+    <button id="verifyChain" class="off">فحص السجل</button>
+    <button id="snapNow" class="off">لقطة</button>
+    <button id="notifyBtn" class="off">الإشعارات</button>
+    <button id="exportBtn" class="off">تصدير</button>
+    <label class="file-btn">استيراد<input type="file" id="importFile" accept=".json" style="display:none"></label>
+    <button id="clearLog" class="off">مسح السجل</button>
+    <button id="wipeBtn" class="danger">حذف الكل</button>
+  </div>
+  <div id="log"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const video = $('cam'), canvas = $('draw'), ctx = canvas.getContext('2d');
+  const heatCanvas = $('heat'), heatCtx = heatCanvas.getContext('2d');
+
+  const DB_NAME = 'IrfanCamVisualDB', DB_VER = 1, STORE = 'events';
+  let db = null, lastChainHash = 'GENESIS';
+
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      if (db) return resolve(db);
+      const req = indexedDB.open(DB_NAME, DB_VER);
+      req.onupgradeneeded = () => {
+        const d = req.result;
+        if (!d.objectStoreNames.contains(STORE)) {
+          const st = d.createObjectStore(STORE, { keyPath: 'id', autoIncrement: true });
+          st.createIndex('ts', 'ts');
+        }
+      };
+      req.onsuccess = () => { db = req.result; resolve(db); };
+      req.onerror = () => reject(req.error);
+    });
   }
 
-  header {
-    padding: 10px 12px;
+  async function sha256Hex(str) {
+    const buf = new TextEncoder().encode(str);
+    const dig = await crypto.subtle.digest('SHA-256', buf);
+    return [...new Uint8Array(dig)].map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
-  h1 {
-    font-size: 17px;
+  async function computeEventHash(rec) {
+    return sha256Hex(`${rec.prevHash}|${rec.ts}|${rec.text}|${rec.zone || ''}|${rec.badge || ''}`);
   }
 
-  button,
-  .file-btn {
-    flex: 1 1 44%;
-    padding: 10px 12px;
-    font-size: 13px;
+  async function dbAddEvent(rec) {
+    const d = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = d.transaction(STORE, 'readwrite');
+      const r = tx.objectStore(STORE).add(rec);
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
   }
 
-  #start {
-    font-size: 16px;
-    padding: 14px;
+  async function dbUpdateClip(id, clipBlob) {
+    const d = await openDB();
+    const tx = d.transaction(STORE, 'readwrite');
+    const st = tx.objectStore(STORE);
+    const req = st.get(id);
+    req.onsuccess = () => { const cur = req.result; if (cur) { cur.clip = clipBlob; st.put(cur); } };
   }
 
-  .stats {
-    grid-template-columns: repeat(2, 1fr);
+  async function dbListAsc(limit = 300) {
+    const d = await openDB();
+    return new Promise(resolve => {
+      const tx = d.transaction(STORE, 'readonly');
+      const out = [];
+      tx.objectStore(STORE).index('ts').openCursor(null, 'next').onsuccess = e => {
+        const c = e.target.result;
+        if (c && out.length < limit) { out.push(c.value); c.continue(); }
+        else resolve(out);
+      };
+    });
   }
 
-  .ev {
-    flex-direction: column;
-    gap: 10px;
+  async function dbClearEvents() {
+    const d = await openDB();
+    return new Promise(resolve => {
+      const tx = d.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).clear();
+      tx.oncomplete = () => { lastChainHash = 'GENESIS'; resolve(); };
+    });
   }
 
-  .ev img,
-  .ev video {
-    width: 100%;
-    max-width: 280px;
+  let model = null, running = false, loopBusy = false, loopTimer = null, pausedByTab = false;
+  let startedAt = 0, lastMotion = 0, lastFrameAt = 0, watchdogTimer = null;
+  let useFront = false, nightOn = false, heatOn = false, objWatchOn = true, poseOn = true, privacyBlur = false;
+  let chosenCamId = null;
+  let tracks = new Map(), nextId = 1, enterTotal = 0, crossTotal = 0, lastAlertAt = 0, lastFallAt = 0;
+  let zones = [], ignores = [], tripwires = [];
+  let drawMode = null, drawStart = null;
+  let myFace = null, faceReady = false, faceBusy = false, lastFaceAt = 0;
+  let poseDetector = null, poseBusy = false, lastPoseAt = 0, poseBox = null, poseSeenAt = 0, fallDetected = false;
+  let prevFrame = null;
+  const mCan = document.createElement('canvas'), mCtx = mCan.getContext('2d', { willReadFrequently: true });
+  const detCan = document.createElement('canvas'), detCtx = detCan.getContext('2d');
+  const faceCan = document.createElement('canvas'), faceCtx = faceCan.getContext('2d');
+  const colorCan = document.createElement('canvas'), colorCtx = colorCan.getContext('2d', { willReadFrequently: true });
+  colorCan.width = 16; colorCan.height = 16;
+
+  let watchItems = new Map(), lastObjAlertAt = 0;
+  let ringChunks = [], ringRec = null, frames = 0, fpsAt = Date.now();
+  const activeUrls = new Set();
+
+  const trackUrl = u => (activeUrls.add(u), u);
+  const releaseAllUrls = () => { activeUrls.forEach(u => URL.revokeObjectURL(u)); activeUrls.clear(); };
+  const safeJson = (k, fb) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? fb; } catch { return fb; } };
+  const clamp01 = v => Math.max(0, Math.min(1, Number(v) || 0));
+  const clampRect = r => {
+    const x = clamp01(r.x), y = clamp01(r.y);
+    return { x, y, w: Math.max(0, Math.min(1 - x, Number(r.w) || 0)), h: Math.max(0, Math.min(1 - y, Number(r.h) || 0)), name: String(r.name || 'منطقة عامة').slice(0, 32), clip: r.clip !== false };
+  };
+
+  zones = (safeJson('zones', []) || []).map(clampRect).filter(r => r.w > 0.02 && r.h > 0.02);
+  ignores = (safeJson('ignores', []) || []).map(clampRect).filter(r => r.w > 0.02 && r.h > 0.02);
+  tripwires = (safeJson('tripwires', []) || []).map(l => ({ x1: clamp01(l.x1), y1: clamp01(l.y1), x2: clamp01(l.x2), y2: clamp01(l.y2) }));
+  const savedFace = safeJson('myFace', null);
+  if (Array.isArray(savedFace) && savedFace.length) myFace = new Float32Array(savedFace);
+
+  ['cooldown', 'warmupSec', 'loiterSec', 'objHoldSec', 'schedFrom', 'schedTo'].forEach(id => {
+    const v = localStorage.getItem(id);
+    if (v !== null) $(id).value = v;
+  });
+  $('schedOn').checked = localStorage.getItem('schedOn') === '1';
+  $('faceThresh').value = localStorage.getItem('faceThresh') || '52';
+  $('faceThreshVal').textContent = (Number($('faceThresh').value) / 100).toFixed(2);
+
+  setInterval(() => {
+    const n = new Date();
+    $('clock').textContent = n.toLocaleTimeString('ar-EG');
+    $('date').textContent = n.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+  }, 1000);
+
+  $('conf').oninput = () => $('confVal').textContent = $('conf').value + '%';
+  $('faceThresh').oninput = () => {
+    const v = (Number($('faceThresh').value) / 100).toFixed(2);
+    $('faceThreshVal').textContent = v;
+    localStorage.setItem('faceThresh', $('faceThresh').value);
+  };
+  ['cooldown', 'warmupSec', 'loiterSec', 'objHoldSec', 'schedFrom', 'schedTo'].forEach(id => {
+    $(id).onchange = () => localStorage.setItem(id, $(id).value);
+  });
+  $('schedOn').onchange = () => localStorage.setItem('schedOn', $('schedOn').checked ? '1' : '0');
+  $('logFilter').onchange = () => renderSavedLog();
+
+  const inWarmup = () => running && (Date.now() - startedAt) < (Number($('warmupSec').value) || 0) * 1000;
+  function inSchedule() {
+    if (!$('schedOn').checked) return true;
+    const now = new Date(), cur = now.getHours() * 60 + now.getMinutes();
+    const [fh, fm] = $('schedFrom').value.split(':').map(Number);
+    const [th, tm] = $('schedTo').value.split(':').map(Number);
+    const start = fh * 60 + fm, end = th * 60 + tm;
+    return start <= end ? (cur >= start && cur <= end) : (cur >= start || cur <= end);
   }
-}
+
+  function renderZones() {
+    const box = $('zoneList'); box.innerHTML = '';
+    zones.forEach((z, idx) => {
+      const chip = document.createElement('span'); chip.className = 'chip zone';
+      const txt = document.createElement('span'); txt.textContent = z.name;
+      const del = document.createElement('button'); del.textContent = '×';
+      del.onclick = () => { zones.splice(idx, 1); localStorage.setItem('zones', JSON.stringify(zones)); renderZones(); };
+      chip.append(txt, del); box.appendChild(chip);
+    });
+    ignores.forEach((z, idx) => {
+      const chip = document.createElement('span'); chip.className = 'chip ignore';
+      const txt = document.createElement('span'); txt.textContent = `تجاهل ${idx + 1}`;
+      const del = document.createElement('button'); del.textContent = '×';
+      del.onclick = () => { ignores.splice(idx, 1); localStorage.setItem('ignores', JSON.stringify(ignores)); renderZones(); };
+      chip.append(txt, del); box.appendChild(chip);
+    });
+    tripwires.forEach((_, idx) => {
+      const chip = document.createElement('span'); chip.className = 'chip';
+      const txt = document.createElement('span'); txt.textContent = `خط ${idx + 1}`;
+      const del = document.createElement('button'); del.textContent = '×';
+      del.onclick = () => { tripwires.splice(idx, 1); localStorage.setItem('tripwires', JSON.stringify(tripwires)); renderZones(); };
+      chip.append(txt, del); box.appendChild(chip);
+    });
+  }
+  renderZones();
+
+  async function listCameras() {
+    try {
+      const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+      const sel = $('camList');
+      if (cams.length > 1) {
+        sel.style.display = 'inline-block'; sel.innerHTML = '';
+        cams.forEach((c, i) => {
+          const o = document.createElement('option');
+          o.value = c.deviceId; o.textContent = c.label || `كاميرا ${i + 1}`;
+          if (c.deviceId === chosenCamId) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.onchange = async () => { chosenCamId = sel.value; if (running) await startCamera(); };
+      }
+    } catch {}
+  }
+
+  async function startCamera() {
+    if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
+    const tries = chosenCamId
+      ? [{ video: { deviceId: { exact: chosenCamId }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, min: 24 } }, audio: false }, { video: true, audio: false }]
+      : [
+          { video: { facingMode: { ideal: useFront ? 'user' : 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, min: 24 } }, audio: false },
+          { video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }, audio: false },
+          { video: true, audio: false }
+        ];
+    let stream = null, lastErr = null;
+    for (const c of tries) { try { stream = await navigator.mediaDevices.getUserMedia(c); break; } catch (e) { lastErr = e; } }
+    if (!stream) throw lastErr || new Error('تعذر العثور على كاميرا');
+    stream.getVideoTracks().forEach(trk => { trk.onended = () => { if (running && !pausedByTab) startCamera().catch(() => {}); }; });
+    video.srcObject = stream;
+    await new Promise(res => { if (video.readyState >= 1) return res(); video.onloadedmetadata = () => res(); });
+    await video.play();
+    canvas.width = video.videoWidth || 640; canvas.height = video.videoHeight || 480;
+    heatCanvas.width = 160; heatCanvas.height = Math.max(1, Math.round(160 * canvas.height / canvas.width));
+    heatCtx.clearRect(0, 0, heatCanvas.width, heatCanvas.height);
+    detCan.width = 320; detCan.height = Math.max(1, Math.round(320 * canvas.height / canvas.width));
+    mCan.width = 128; mCan.height = Math.max(1, Math.round(128 * canvas.height / canvas.width));
+    prevFrame = null; lastFrameAt = Date.now();
+    listCameras(); startRing();
+  }
+
+  function startWatchdog() {
+    clearInterval(watchdogTimer);
+    watchdogTimer = setInterval(() => {
+      if (!running || pausedByTab) return;
+      if (Date.now() - lastFrameAt > 7000) {
+        $('status').textContent = 'إعادة تهيئة الكاميرا...';
+        startCamera().catch(() => {});
+      }
+    }, 3000);
+  }
+
+  function startRing() {
+    try {
+      if (ringRec && ringRec.state === 'recording') ringRec.stop();
+      ringChunks = [];
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8' : 'video/webm';
+      ringRec = new MediaRecorder(video.srcObject, { mimeType: mime, videoBitsPerSecond: 750000 });
+      ringRec.ondataavailable = e => {
+        if (e.data && e.data.size) {
+          const now = Date.now();
+          ringChunks.push({ t: now, d: e.data });
+          ringChunks = ringChunks.filter(c => now - c.t < 14000);
+        }
+      };
+      ringRec.start(1000);
+    } catch {}
+  }
+
+  function snapshotBlob(boxesToBlur = []) {
+    return new Promise(resolve => {
+      const c = document.createElement('canvas');
+      c.width = video.videoWidth || 640; c.height = video.videoHeight || 480;
+      const x = c.getContext('2d');
+      if (nightOn) x.filter = 'brightness(1.8) contrast(1.2)';
+      x.drawImage(video, 0, 0, c.width, c.height);
+      if (privacyBlur && boxesToBlur.length) {
+        x.filter = 'blur(18px)';
+        boxesToBlur.forEach(([bx, by, bw, bh]) => {
+          const hh = Math.max(24, bh * 0.35);
+          x.drawImage(c, bx, by, bw, hh, bx, by, bw, hh);
+        });
+        x.filter = 'none';
+      }
+      c.toBlob(b => resolve(b), 'image/jpeg', 0.72);
+    });
+  }
+
+  function buildEventRow(rec) {
+    const div = document.createElement('div'); div.className = 'ev';
+    const mediaWrap = document.createElement('div'); mediaWrap.className = 'ev-media';
+    if (rec.photo instanceof Blob) { const img = document.createElement('img'); img.src = trackUrl(URL.createObjectURL(rec.photo)); mediaWrap.appendChild(img); }
+    if (rec.clip instanceof Blob) { const v = document.createElement('video'); v.src = trackUrl(URL.createObjectURL(rec.clip)); v.controls = true; v.muted = true; mediaWrap.appendChild(v); }
+    const body = document.createElement('div'); body.className = 'ev-body';
+    const title = document.createElement('b'); title.textContent = rec.text || '';
+    body.appendChild(title);
+    if (rec.zone) {
+      const tag = document.createElement('span');
+      tag.className = 'tag' + (rec.badge ? ' ' + rec.badge : '');
+      tag.textContent = rec.zone;
+      body.appendChild(tag);
+    }
+    const meta = document.createElement('div'); meta.className = 'ev-meta';
+    meta.textContent = `${rec.day || ''} - ${rec.time || ''}${rec.hash ? ` • ${rec.hash.slice(0, 10)}` : ''}`;
+    body.appendChild(meta);
+    div.append(mediaWrap, body);
+    return { div, mediaWrap };
+  }
+
+  async function renderSavedLog() {
+    releaseAllUrls(); $('log').innerHTML = '';
+    const filter = $('logFilter').value;
+    const asc = await dbListAsc(200);
+    lastChainHash = asc.length && asc[asc.length - 1].hash ? asc[asc.length - 1].hash : 'GENESIS';
+    asc.reverse().filter(r => filter === 'all' || r.badge === filter).slice(0, 40)
+      .forEach(rec => $('log').appendChild(buildEventRow(rec).div));
+  }
+  renderSavedLog();
+
+  async function addEvent(text, zoneName, opts = {}) {
+    const { withClip = false, quiet = false, badge = '' } = opts;
+    const now = new Date();
+    const strangers = [...tracks.values()].filter(t => !t.isOwner).map(t => t.bbox);
+    const rec = {
+      ts: Date.now(), day: now.toLocaleDateString('ar-EG'), time: now.toLocaleTimeString('ar-EG'),
+      text, zone: zoneName || null, badge, prevHash: lastChainHash, hash: '',
+      photo: running ? await snapshotBlob(strangers) : null, clip: null
+    };
+    rec.hash = await computeEventHash(rec); lastChainHash = rec.hash;
+    let id = null;
+    try { id = await dbAddEvent(rec); } catch {}
+    const filter = $('logFilter').value;
+    const { div, mediaWrap } = buildEventRow(rec);
+    if (filter === 'all' || filter === badge) $('log').prepend(div);
+
+    if (withClip && running) {
+      setTimeout(() => {
+        const t = Date.now(), parts = ringChunks.filter(c => t - c.t < 12000).map(c => c.d);
+        if (!parts.length) return;
+        const clipBlob = new Blob(parts, { type: 'video/webm' });
+        const v = document.createElement('video'); v.src = trackUrl(URL.createObjectURL(clipBlob)); v.controls = true; v.muted = true;
+        mediaWrap.prepend(v);
+        if (id) dbUpdateClip(id, clipBlob).catch(() => {});
+      }, 4500);
+    }
+    if (!quiet && inSchedule() && 'Notification' in window && Notification.permission === 'granted') {
+      new Notification('كاميرا عرفان', { body: `${text} - ${rec.time}` });
+    }
+  }
+
+  function updateHeatmap(people) {
+    if (!heatOn) return;
+    heatCtx.globalCompositeOperation = 'source-over';
+    heatCtx.fillStyle = 'rgba(0,0,0,0.03)';
+    heatCtx.fillRect(0, 0, heatCanvas.width, heatCanvas.height);
+    heatCtx.globalCompositeOperation = 'lighter';
+    const sx = heatCanvas.width / canvas.width, sy = heatCanvas.height / canvas.height;
+    people.forEach(p => {
+      const cx = (p.bbox[0] + p.bbox[2] / 2) * sx, cy = (p.bbox[1] + p.bbox[3] / 2) * sy;
+      const g = heatCtx.createRadialGradient(cx, cy, 2, cx, cy, 22);
+      g.addColorStop(0, 'rgba(255,90,30,0.45)'); g.addColorStop(1, 'rgba(255,90,30,0)');
+      heatCtx.fillStyle = g; heatCtx.beginPath(); heatCtx.arc(cx, cy, 22, 0, Math.PI * 2); heatCtx.fill();
+    });
+  }
+
+  function extractColorSig(bbox) {
+    const [x, y, w, h] = bbox;
+    if (w < 12 || h < 12) return null;
+    colorCtx.drawImage(video, x, y, w, h, 0, 0, 16, 16);
+    const d = colorCtx.getImageData(0, 0, 16, 16).data;
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i+1]; b += d[i+2]; n++; }
+    return [r / n, g / n, b / n];
+  }
+  const colorDist = (a, b) => (!a || !b) ? 999 : Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+  function motionPercent() {
+    if (!mCan.width || !mCan.height) return 0;
+    mCtx.drawImage(video, 0, 0, mCan.width, mCan.height);
+    const cur = mCtx.getImageData(0, 0, mCan.width, mCan.height).data;
+    if (!prevFrame) { prevFrame = cur; return 0; }
+    let changed = 0, total = 0;
+    for (let i = 0; i < cur.length; i += 16) {
+      if (Math.abs(cur[i] - prevFrame[i]) + Math.abs(cur[i+1] - prevFrame[i+1]) + Math.abs(cur[i+2] - prevFrame[i+2]) > 60) changed++;
+      total++;
+    }
+    prevFrame = cur;
+    const pct = total ? Math.round(changed / total * 100) : 0;
+    if (pct >= 3) lastMotion = Date.now();
+    return pct;
+  }
+
+  const inRect = (cx, cy, r) => cx >= r.x * canvas.width && cx <= (r.x + r.w) * canvas.width && cy >= r.y * canvas.height && cy <= (r.y + r.h) * canvas.height;
+  function zoneInfo(bbox) {
+    const cx = bbox[0] + bbox[2] / 2, cy = bbox[1] + bbox[3] / 2;
+    if (ignores.some(r => inRect(cx, cy, r))) return null;
+    if (!zones.length) return { name: 'الكل', clip: true };
+    const z = zones.find(r => inRect(cx, cy, r));
+    return z ? { name: z.name, clip: z.clip !== false } : null;
+  }
+  function iou(a, b) {
+    const x1 = Math.max(a[0], b[0]), y1 = Math.max(a[1], b[1]), x2 = Math.min(a[0] + a[2], b[0] + b[2]), y2 = Math.min(a[1] + a[3], b[1] + b[3]);
+    if (x2 <= x1 || y2 <= y1) return 0;
+    const inter = (x2 - x1) * (y2 - y1);
+    return inter / (a[2] * a[3] + b[2] * b[3] - inter);
+  }
+  function segmentsIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+    const ccw = (p1x, p1y, p2x, p2y, p3x, p3y) => (p3y - p1y) * (p2x - p1x) > (p2y - p1y) * (p3x - p1x);
+    return ccw(ax, ay, cx, cy, dx, dy) !== ccw(bx, by, cx, cy, dx, dy) && ccw(ax, ay, bx, by, cx, cy) !== ccw(ax, ay, bx, by, dx, dy);
+  }
+
+  function updateWatchedObjects(preds) {
+    if (!objWatchOn || inWarmup()) return;
+    const now = Date.now(), holdMs = Math.max(8, Number($('objHoldSec').value) || 25) * 1000;
+    const objs = preds.filter(p => p.class !== 'person' && p.score >= 0.58 && zoneInfo(p.bbox));
+    const matched = new Set();
+    objs.forEach(o => {
+      let bestKey = null, bestV = 0.35;
+      watchItems.forEach((it, k) => { if (it.label === o.class) { const v = iou(it.bbox, o.bbox); if (v > bestV) { bestV = v; bestKey = k; } } });
+      if (bestKey) {
+        const it = watchItems.get(bestKey); it.bbox = o.bbox; it.lastSeen = now; it.missingAlerted = false; matched.add(bestKey);
+        if (!it.alertedAbandoned && (now - it.firstSeen) >= holdMs && now - lastObjAlertAt > 15000) {
+          it.alertedAbandoned = true; lastObjAlertAt = now;
+          addEvent(`جسم متروك: ${o.class}`, 'أجسام', { withClip: true, badge: 'object' });
+        }
+      } else {
+        const k = `${o.class}-${now}-${Math.random().toString(36).slice(2, 6)}`;
+        watchItems.set(k, { label: o.class, bbox: o.bbox, firstSeen: now, lastSeen: now, alertedAbandoned: false, missingAlerted: false });
+        matched.add(k);
+      }
+    });
+    watchItems.forEach((it, k) => {
+      if (!matched.has(k)) {
+        if (it.alertedAbandoned && !it.missingAlerted && (now - it.lastSeen) > 6000 && now - lastObjAlertAt > 15000) {
+          it.missingAlerted = true; lastObjAlertAt = now;
+          addEvent(`اختفاء جسم: ${it.label}`, 'أجسام', { withClip: true, badge: 'object' });
+        }
+        if ((now - it.lastSeen) > 25000) watchItems.delete(k);
+      }
+    });
+  }
+
+  async function loadFace() {
+    if (faceReady) return;
+    const base = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model/';
+    await Promise.all([
+      faceapi.nets.tinyFaceDetector.loadFromUri(base),
+      faceapi.nets.faceLandmark68TinyNet.loadFromUri(base),
+      faceapi.nets.faceRecognitionNet.loadFromUri(base)
+    ]);
+    faceReady = true;
+  }
+  async function readFaceFromCanvas(src) {
+    const d = await faceapi.detectSingleFace(src, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks(true).withFaceDescriptor();
+    return d ? d.descriptor : null;
+  }
+  function averageDescriptors(list) {
+    const len = list[0].length, avg = new Float32Array(len);
+    for (const d of list) for (let i = 0; i < len; i++) avg[i] += d[i];
+    for (let i = 0; i < len; i++) avg[i] /= list.length;
+    return avg;
+  }
+  async function checkOwnerOnTracks() {
+    if (!myFace || !tracks.size || faceBusy || Date.now() - lastFaceAt < 2500) return;
+    faceBusy = true; lastFaceAt = Date.now();
+    try {
+      await loadFace();
+      const thresh = (Number($('faceThresh').value) || 52) / 100;
+      const t0 = tracks.values().next().value;
+      const [bx, by, bw, bh] = t0.bbox, pad = 24;
+      const sx = Math.max(0, bx - pad), sy = Math.max(0, by - pad);
+      faceCan.width = Math.max(64, Math.min(canvas.width - sx, bw + pad * 2));
+      faceCan.height = Math.max(64, Math.min(canvas.height - sy, bh + pad * 2));
+      faceCtx.drawImage(video, sx, sy, faceCan.width, faceCan.height);
+      const det = await faceapi.detectSingleFace(faceCan, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks(true).withFaceDescriptor();
+      if (det) {
+        let s = 0;
+        for (let i = 0; i < det.descriptor.length; i++) { const x = det.descriptor[i] - myFace[i]; s += x * x; }
+        if (Math.sqrt(s) < thresh && !t0.isOwner) {
+          t0.isOwner = true;
+          addEvent('تم التعرف على عرفان', 'معروف', { quiet: true, badge: 'owner' });
+        }
+      }
+    } catch {} finally { faceBusy = false; }
+  }
+
+  async function checkPose() {
+    const activeMotion = (Date.now() - lastMotion) < 2500;
+    if (!poseOn || poseBusy || (!activeMotion && !tracks.size) || Date.now() - lastPoseAt < 220) return;
+    poseBusy = true; lastPoseAt = Date.now();
+    try {
+      if (!poseDetector) {
+        poseDetector = await poseDetection.createDetector(poseDetection.SupportedModels.MoveNet, { modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING });
+      }
+      const poses = await poseDetector.estimatePoses(video);
+      if (poses.length && poses[0].keypoints) {
+        const pts = poses[0].keypoints.filter(k => k.score > 0.25);
+        if (pts.length >= 3) {
+          const xs = pts.map(k => k.x), ys = pts.map(k => k.y), pad = 32;
+          const x = Math.max(0, Math.min(...xs) - pad), y = Math.max(0, Math.min(...ys) - pad);
+          const w = Math.max(10, Math.min(canvas.width, Math.max(...xs) + pad) - x);
+          const h = Math.max(10, Math.min(canvas.height, Math.max(...ys) + pad) - y);
+          poseSeenAt = Date.now(); poseBox = { x, y, w, h, pts };
+          fallDetected = (w / h) > 1.55;
+          if (fallDetected && !inWarmup() && Date.now() - lastFallAt > 15000) {
+            lastFallAt = Date.now();
+            addEvent('رصد وضعية سقوط', 'سقوط', { withClip: true, badge: 'fall' });
+          }
+          return;
+        }
+      }
+      if (Date.now() - poseSeenAt > 1200) { poseBox = null; fallDetected = false; }
+    } catch { if (Date.now() - poseSeenAt > 1200) { poseBox = null; fallDetected = false; } }
+    finally { poseBusy = false; }
+  }
+
+  function drawOverlays() {
+    zones.forEach(z => {
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3; ctx.setLineDash([10, 6]);
+      ctx.strokeRect(z.x * canvas.width, z.y * canvas.height, z.w * canvas.width, z.h * canvas.height);
+      ctx.setLineDash([]); ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 17px sans-serif';
+      ctx.fillText(z.name, z.x * canvas.width + 8, z.y * canvas.height + 22);
+    });
+    ignores.forEach(z => {
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; ctx.setLineDash([4, 6]);
+      ctx.strokeRect(z.x * canvas.width, z.y * canvas.height, z.w * canvas.width, z.h * canvas.height);
+      ctx.setLineDash([]);
+    });
+    tripwires.forEach((l, i) => {
+      ctx.strokeStyle = '#f97316'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(l.x1 * canvas.width, l.y1 * canvas.height); ctx.lineTo(l.x2 * canvas.width, l.y2 * canvas.height); ctx.stroke();
+      ctx.fillStyle = '#f97316'; ctx.font = 'bold 14px sans-serif'; ctx.fillText(`خط ${i + 1}`, l.x1 * canvas.width + 6, l.y1 * canvas.height - 6);
+    });
+    if (drawMode === 'tripwire' && drawStart) {
+      ctx.strokeStyle = '#f97316'; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(drawStart.x * canvas.width, drawStart.y * canvas.height);
+      ctx.lineTo((drawStart.curX ?? drawStart.x) * canvas.width, (drawStart.curY ?? drawStart.y) * canvas.height); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  async function loop() {
+    if (!running || pausedByTab || loopBusy) return;
+    loopBusy = true;
+    const t0 = performance.now();
+    try {
+      detCtx.drawImage(video, 0, 0, detCan.width, detCan.height);
+      const rawPreds = await model.detect(detCan);
+      lastFrameAt = Date.now();
+      const sx = canvas.width / detCan.width, sy = canvas.height / detCan.height;
+      const preds = rawPreds.map(p => ({ ...p, bbox: [p.bbox[0] * sx, p.bbox[1] * sy, p.bbox[2] * sx, p.bbox[3] * sy] }));
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawOverlays();
+
+      const conf = $('conf').value / 100;
+      const people = [];
+      preds.forEach(p => {
+        if (p.class === 'person' && p.score >= conf) {
+          const z = zoneInfo(p.bbox);
+          if (z) people.push({ bbox: p.bbox, score: p.score, zone: z, sig: extractColorSig(p.bbox) });
+        } else if (p.score >= 0.65) {
+          const [x, y, w, h] = p.bbox;
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
+        }
+      });
+
+      updateWatchedObjects(preds);
+      updateHeatmap(people);
+      checkPose();
+
+      if (poseOn && poseBox) {
+        const pb = [poseBox.x, poseBox.y, poseBox.w, poseBox.h];
+        if (!people.some(p => iou(p.bbox, pb) > 0.2) && people.length === 0) {
+          const z = zoneInfo(pb);
+          if (z) people.push({ bbox: pb, score: 0.85, zone: z, sig: extractColorSig(pb) });
+        }
+        ctx.fillStyle = fallDetected ? '#ef4444' : '#22d3ee';
+        poseBox.pts.forEach(k => { ctx.beginPath(); ctx.arc(k.x, k.y, 4, 0, Math.PI * 2); ctx.fill(); });
+      }
+
+      const seen = new Set();
+      const cooldownMs = Math.max(2, Number($('cooldown').value) || 6) * 1000;
+      const loiterMs = Math.max(5, Number($('loiterSec').value) || 20) * 1000;
+      const warmup = inWarmup();
+
+      people.forEach(p => {
+        let best = null, bestScore = 0.2;
+        tracks.forEach((t, id) => {
+          if (seen.has(id)) return;
+          const predBox = [t.bbox[0] + t.vx, t.bbox[1] + t.vy, t.bbox[2], t.bbox[3]];
+          const total = Math.max(iou(t.bbox, p.bbox), iou(predBox, p.bbox)) + (colorDist(t.sig, p.sig) < 35 ? 0.15 : 0);
+          if (total > bestScore) { bestScore = total; best = id; }
+        });
+        const cx = p.bbox[0] + p.bbox[2] / 2, cy = p.bbox[1] + p.bbox[3] / 2;
+        if (best === null) {
+          best = nextId++;
+          if (!warmup) { enterTotal++; $('enterCount').textContent = enterTotal; }
+          tracks.set(best, { bbox: p.bbox, cx, cy, vx: 0, vy: 0, missed: 0, score: p.score, zone: p.zone, sig: p.sig, isOwner: false, firstSeen: Date.now(), loiterAlerted: false });
+          if (!warmup) {
+            const now = Date.now(), quiet = now - lastAlertAt < cooldownMs;
+            if (!quiet) lastAlertAt = now;
+            addEvent(`دخول شخص ${best}`, p.zone.name === 'الكل' ? null : p.zone.name, { withClip: p.zone.clip, quiet, badge: 'alert' });
+          }
+        } else {
+          const cur = tracks.get(best);
+          tripwires.forEach((l, li) => {
+            if (segmentsIntersect(cur.cx, cur.cy, cx, cy, l.x1 * canvas.width, l.y1 * canvas.height, l.x2 * canvas.width, l.y2 * canvas.height) && !warmup && Date.now() - (cur.lastCross || 0) > 2500) {
+              cur.lastCross = Date.now(); crossTotal++; $('crossCount').textContent = crossTotal;
+              addEvent(`عبور خط ${li + 1} (شخص ${best})`, 'عبور', { withClip: true, badge: 'alert' });
+            }
+          });
+          if (!cur.isOwner && !cur.loiterAlerted && !warmup && (Date.now() - cur.firstSeen) >= loiterMs) {
+            cur.loiterAlerted = true;
+            addEvent(`بقاء طويل لشخص ${best}`, p.zone.name, { withClip: true, badge: 'alert' });
+          }
+          tracks.set(best, { ...cur, bbox: p.bbox, cx, cy, vx: (p.bbox[0] - cur.bbox[0]) * 0.6 + cur.vx * 0.4, vy: (p.bbox[1] - cur.bbox[1]) * 0.6 + cur.vy * 0.4, missed: 0, score: p.score, zone: p.zone, sig: p.sig || cur.sig });
+        }
+        seen.add(best);
+      });
+
+      tracks.forEach((t, id) => {
+        if (!seen.has(id)) {
+          t.missed++; t.bbox = [t.bbox[0] + t.vx * 0.5, t.bbox[1] + t.vy * 0.5, t.bbox[2], t.bbox[3]];
+          if (t.missed > 22) { tracks.delete(id); if (!warmup) addEvent(t.isOwner ? 'خروج عرفان' : `خروج شخص ${id}`, null, { quiet: true }); }
+        }
+      });
+
+      let ownerVisible = false, strangerCount = 0;
+      tracks.forEach((t, id) => {
+        if (t.isOwner) ownerVisible = true; else strangerCount++;
+        const [x, y, w, h] = t.bbox;
+        const color = fallDetected ? '#ef4444' : (t.isOwner ? '#38bdf8' : '#22c55e');
+        ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h);
+        ctx.fillStyle = color; ctx.font = 'bold 16px sans-serif';
+        ctx.fillText(`${t.isOwner ? 'عرفان' : 'شخص ' + id} ${Math.round(t.score * 100)}%`, x, Math.max(20, y - 6));
+      });
+
+      $('nowCount').textContent = tracks.size;
+      $('motionPct').textContent = motionPercent() + '%';
+      checkOwnerOnTracks();
+
+      $('hud').textContent = warmup ? 'معايرة' : fallDetected ? 'سقوط' : strangerCount ? `${strangerCount} مجهول` : ownerVisible ? 'عرفان' : (inSchedule() ? 'هادئ' : 'خارج الجدول');
+      frames++;
+      if (Date.now() - fpsAt >= 1000) { $('fps').textContent = frames; frames = 0; fpsAt = Date.now(); }
+    } finally {
+      loopBusy = false;
+      if (running && !pausedByTab) loopTimer = setTimeout(() => requestAnimationFrame(loop), Math.max(0, 33 - (performance.now() - t0)));
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!running) return;
+    pausedByTab = document.hidden;
+    if (!pausedByTab) { prevFrame = null; lastFrameAt = Date.now(); loop(); }
+    else clearTimeout(loopTimer);
+  });
+
+  const pos = e => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
+  canvas.addEventListener('pointerdown', e => { if (drawMode) drawStart = pos(e); });
+  canvas.addEventListener('pointermove', e => { if (drawMode === 'tripwire' && drawStart) { const p = pos(e); drawStart.curX = p.x; drawStart.curY = p.y; } });
+  canvas.addEventListener('pointerup', e => {
+    if (!drawMode || !drawStart) return;
+    const p = pos(e);
+    if (drawMode === 'tripwire') {
+      if (Math.hypot(p.x - drawStart.x, p.y - drawStart.y) > 0.06) {
+        tripwires.push({ x1: clamp01(drawStart.x), y1: clamp01(drawStart.y), x2: clamp01(p.x), y2: clamp01(p.y) });
+        localStorage.setItem('tripwires', JSON.stringify(tripwires)); renderZones();
+      }
+    } else {
+      const rect = clampRect({ x: Math.min(drawStart.x, p.x), y: Math.min(drawStart.y, p.y), w: Math.abs(p.x - drawStart.x), h: Math.abs(p.y - drawStart.y), name: $('zoneName').value, clip: $('zoneClip').checked });
+      if (rect.w > 0.04 && rect.h > 0.04) {
+        if (drawMode === 'zone') { zones.push(rect); localStorage.setItem('zones', JSON.stringify(zones)); }
+        else { ignores.push(rect); localStorage.setItem('ignores', JSON.stringify(ignores)); }
+        renderZones();
+      }
+    }
+    drawMode = null; drawStart = null;
+    ['addZone', 'addIgnore', 'addTripwire'].forEach(id => $(id).classList.remove('on'));
+  });
+
+  function setDraw(mode, btnId, msg) {
+    drawMode = mode;
+    ['addZone', 'addIgnore', 'addTripwire'].forEach(id => $(id).classList.toggle('on', id === btnId));
+    $('status').textContent = msg;
+  }
+  $('addZone').onclick = () => setDraw('zone', 'addZone', `اسحب على ${$('zoneName').value}`);
+  $('addIgnore').onclick = () => setDraw('ignore', 'addIgnore', 'اسحب على منطقة التجاهل');
+  $('addTripwire').onclick = () => setDraw('tripwire', 'addTripwire', 'اسحب لرسم خط العبور');
+  $('clearZones').onclick = () => { zones = []; ignores = []; tripwires = []; ['zones', 'ignores', 'tripwires'].forEach(k => localStorage.removeItem(k)); renderZones(); };
+
+  $('start').onclick = async e => {
+    if (running) {
+      running = false; clearTimeout(loopTimer); clearInterval(watchdogTimer); tracks.clear(); watchItems.clear();
+      if (ringRec && ringRec.state === 'recording') ringRec.stop();
+      if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
+      e.target.textContent = 'تشغيل المراقبة'; $('dot').classList.remove('live'); $('hud').textContent = 'متوقفة';
+      return;
+    }
+    try {
+      $('status').textContent = 'جاري تشغيل الكاميرا والمحرك...';
+      if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+      await startCamera();
+      if (!model) { await tf.ready(); model = await cocoSsd.load({ base: 'mobilenet_v2' }); }
+      startedAt = Date.now(); running = true; pausedByTab = false;
+      e.target.textContent = 'إيقاف المراقبة'; $('dot').classList.add('live'); $('status').textContent = 'المراقبة تعمل';
+      startWatchdog(); loop();
+    } catch (err) { $('status').textContent = `تعذر التشغيل: ${err.message || err.name}`; }
+  };
+
+  const tog = (id, fn) => { $(id).onclick = e => fn(e.target); };
+  tog('night', b => { nightOn = !nightOn; video.style.filter = nightOn ? 'brightness(1.8) contrast(1.2)' : 'none'; b.classList.toggle('on', nightOn); });
+  tog('heatToggle', b => { heatOn = !heatOn; heatCanvas.style.display = heatOn ? 'block' : 'none'; b.classList.toggle('on', heatOn); });
+  tog('objWatchToggle', b => { objWatchOn = !objWatchOn; if (!objWatchOn) watchItems.clear(); b.classList.toggle('on', objWatchOn); });
+  tog('poseToggle', b => { poseOn = !poseOn; if (!poseOn) { poseBox = null; fallDetected = false; } b.classList.toggle('on', poseOn); });
+  tog('privacyBlur', b => { privacyBlur = !privacyBlur; b.classList.toggle('on', privacyBlur); });
+  tog('front', async b => { useFront = !useFront; b.textContent = 'الكاميرا: ' + (useFront ? 'أمامية' : 'خلفية'); if (running) await startCamera(); });
+
+  $('learnFace').onclick = async () => {
+    if (!running) return;
+    await loadFace();
+    const samples = [];
+    for (let i = 0; i < 3; i++) { const d = await readFaceFromCanvas(video); if (d) samples.push(d); await new Promise(r => setTimeout(r, 350)); }
+    if (!samples.length) return;
+    myFace = averageDescriptors(samples); localStorage.setItem('myFace', JSON.stringify(Array.from(myFace)));
+    $('status').textContent = 'تم حفظ الوجه';
+  };
+  $('forgetFace').onclick = () => { myFace = null; tracks.forEach(t => t.isOwner = false); localStorage.removeItem('myFace'); };
+  $('snapNow').onclick = () => { if (running) addEvent('لقطة يدوية', 'يدوي', { quiet: true }); };
+  $('notifyBtn').onclick = async () => { if ('Notification' in window) await Notification.requestPermission(); };
+
+  $('verifyChain').onclick = async () => {
+    const asc = await dbListAsc(500);
+    let prev = 'GENESIS';
+    for (let i = 0; i < asc.length; i++) {
+      const r = asc[i]; if (!r.hash) continue;
+      if (r.prevHash !== prev || (await computeEventHash(r)) !== r.hash) { $('status').textContent = `خلل في السجل عند ${i + 1}`; return; }
+      prev = r.hash;
+    }
+    $('status').textContent = `سلسلة SHA-256 سليمة (${asc.length})`;
+  };
+
+  $('exportBtn').onclick = async () => {
+    const items = (await dbListAsc(300)).reverse().map(({ ts, day, time, text, zone, badge, prevHash, hash }) => ({ ts, day, time, text, zone, badge, prevHash, hash }));
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ log: items, zones, ignores, tripwires }, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'irfan-camera-backup.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  $('importFile').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then(async t => {
+      const d = JSON.parse(t);
+      if (Array.isArray(d.zones)) { zones = d.zones.map(clampRect).filter(r => r.w > 0.02 && r.h > 0.02); localStorage.setItem('zones', JSON.stringify(zones)); }
+      if (Array.isArray(d.ignores)) { ignores = d.ignores.map(clampRect).filter(r => r.w > 0.02 && r.h > 0.02); localStorage.setItem('ignores', JSON.stringify(ignores)); }
+      if (Array.isArray(d.tripwires)) { tripwires = d.tripwires.map(l => ({ x1: clamp01(l.x1), y1: clamp01(l.y1), x2: clamp01(l.x2), y2: clamp01(l.y2) })); localStorage.setItem('tripwires', JSON.stringify(tripwires)); }
+      if (Array.isArray(d.log)) {
+        for (const ev of d.log.slice(0, 150)) {
+          const rec = { ts: ev.ts || Date.now(), day: ev.day || '', time: ev.time || '', text: String(ev.text || ''), zone: ev.zone || null, badge: ev.badge || '', prevHash: lastChainHash, hash: '', photo: null, clip: null };
+          rec.hash = await computeEventHash(rec); lastChainHash = rec.hash; await dbAddEvent(rec);
+        }
+      }
+      renderZones(); await renderSavedLog();
+    });
+  };
+
+  $('clearLog').onclick = async () => { releaseAllUrls(); $('log').innerHTML = ''; await dbClearEvents(); };
+  $('wipeBtn').onclick = async () => {
+    releaseAllUrls();
+    ['zones', 'ignores', 'tripwires', 'myFace', 'cooldown', 'warmupSec', 'loiterSec', 'objHoldSec', 'faceThresh', 'schedOn', 'schedFrom', 'schedTo'].forEach(k => localStorage.removeItem(k));
+    zones = []; ignores = []; tripwires = []; myFace = null; watchItems.clear();
+    renderZones(); $('log').innerHTML = ''; await dbClearEvents();
+  };
+})();
+</script>
+
+<script>
+(() => {
+  let peer = null, call = null, dataConn = null, compositeStop = null, statsTimer = null;
+  let lastPacketsLost = 0, lastPacketsSent = 0, abrLevel = 'med';
+  const st = document.getElementById('broadcastStatus'), codeInput = document.getElementById('broadcastCode');
+  const qualitySel = document.getElementById('streamQuality'), remote = document.getElementById('remoteVideo');
+  const remoteControls = document.getElementById('remoteControls'), rttEl = document.getElementById('rttVal'), abrEl = document.getElementById('abrMode');
+  const peerConfig = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] } };
+  const profiles = {
+    ultra: { fps: 30, maxBitrate: 4500000, scale: 1.0, resCap: 1280, label: 'فائق 30fps' },
+    high:  { fps: 30, maxBitrate: 3000000, scale: 1.0, resCap: 960,  label: 'عالي 30fps' },
+    med:   { fps: 30, maxBitrate: 1800000, scale: 1.0, resCap: 720,  label: 'متوازن 30fps' },
+    low:   { fps: 24, maxBitrate: 900000,  scale: 1.35, resCap: 640, label: 'توفير 24fps' }
+  };
+  const getActiveProfile = () => qualitySel.value === 'auto' ? (profiles[abrLevel] || profiles.med) : (profiles[qualitySel.value] || profiles.med);
+  const makeCode = () => { const a = new Uint32Array(2); crypto.getRandomValues(a); return 'irfan-' + a[0].toString(36) + a[1].toString(36).slice(0, 4); };
+
+  function tuneReceiverLowLatency(videoEl, pc) {
+    try {
+      if ('playoutDelayHint' in videoEl) videoEl.playoutDelayHint = 0;
+      if (pc && pc.getReceivers) pc.getReceivers().forEach(r => { if (r.track && r.track.kind === 'video') { if ('jitterBufferTarget' in r) r.jitterBufferTarget = 0; try { r.track.contentHint = 'motion'; } catch {} } });
+    } catch {}
+  }
+
+  function buildCompositeStream() {
+    const cam = document.getElementById('cam'), draw = document.getElementById('draw'), heat = document.getElementById('heat');
+    const prof = getActiveProfile(), out = document.createElement('canvas');
+    const baseW = draw.width || cam.videoWidth || 640, baseH = draw.height || cam.videoHeight || 480;
+    const capScale = Math.min(1, prof.resCap / Math.max(baseW, baseH));
+    out.width = Math.max(320, Math.round(baseW * capScale)); out.height = Math.max(240, Math.round(baseH * capScale));
+    const octx = out.getContext('2d', { alpha: false, desynchronized: true });
+    let stopped = false, frameId = null, lastDraw = 0;
+    const tick = now => {
+      if (stopped) return;
+      if (now - lastDraw >= 1000 / prof.fps - 1) {
+        lastDraw = now;
+        if (cam.readyState >= 2) {
+          octx.drawImage(cam, 0, 0, out.width, out.height);
+          if (heat && heat.style.display !== 'none' && heat.width) { octx.save(); octx.globalAlpha = 0.65; octx.drawImage(heat, 0, 0, out.width, out.height); octx.restore(); }
+          if (draw.width) octx.drawImage(draw, 0, 0, out.width, out.height);
+        }
+      }
+      frameId = typeof cam.requestVideoFrameCallback === 'function' ? cam.requestVideoFrameCallback(() => tick(performance.now())) : requestAnimationFrame(tick);
+    };
+    frameId = typeof cam.requestVideoFrameCallback === 'function' ? cam.requestVideoFrameCallback(() => tick(performance.now())) : requestAnimationFrame(tick);
+    const stream = out.captureStream(prof.fps), vtrack = stream.getVideoTracks()[0];
+    if (vtrack) { try { vtrack.contentHint = 'motion'; } catch {} }
+    compositeStop = () => { stopped = true; if (frameId !== null) { if (typeof cam.cancelVideoFrameCallback === 'function') try { cam.cancelVideoFrameCallback(frameId); } catch {} cancelAnimationFrame(frameId); } };
+    return stream;
+  }
+
+  async function applySenderParams(pc) {
+    if (!pc) return;
+    const prof = getActiveProfile();
+    for (const sender of pc.getSenders()) {
+      if (sender.track && sender.track.kind === 'video') {
+        try { sender.track.contentHint = 'motion'; } catch {}
+        const params = sender.getParameters();
+        params.encodings = params.encodings && params.encodings.length ? params.encodings : [{}];
+        params.encodings[0].maxBitrate = prof.maxBitrate; params.encodings[0].maxFramerate = prof.fps; params.encodings[0].scaleResolutionDownBy = prof.scale;
+        params.degradationPreference = qualitySel.value === 'ultra' ? 'balanced' : 'maintain-framerate';
+        try { await sender.setParameters(params); } catch {}
+      }
+    }
+  }
+
+  function startAdaptiveMonitor(pc) {
+    clearInterval(statsTimer); if (!pc) return;
+    lastPacketsLost = 0; lastPacketsSent = 0;
+    statsTimer = setInterval(async () => {
+      try {
+        const rep = await pc.getStats();
+        let rttMs = null, sent = 0, lost = 0, isLocal = false;
+        rep.forEach(r => {
+          if (r.type === 'candidate-pair' && r.state === 'succeeded' && typeof r.currentRoundTripTime === 'number') rttMs = Math.round(r.currentRoundTripTime * 1000);
+          if (r.type === 'remote-candidate' && (r.candidateType === 'host' || r.candidateType === 'prflx')) isLocal = true;
+          if (r.type === 'outbound-rtp' && r.kind === 'video') sent = r.packetsSent || 0;
+          if (r.type === 'remote-inbound-rtp' && r.kind === 'video') lost = r.packetsLost || 0;
+        });
+        if (rttMs !== null) rttEl.textContent = rttMs;
+        const lossRate = Math.max(0, lost - lastPacketsLost) / Math.max(1, sent - lastPacketsSent);
+        lastPacketsSent = sent; lastPacketsLost = lost;
+        if (qualitySel.value === 'auto') {
+          const prev = abrLevel;
+          if (lossRate > 0.08 || (rttMs !== null && rttMs > 180)) abrLevel = abrLevel === 'ultra' ? 'high' : (abrLevel === 'high' ? 'med' : 'low');
+          else if (lossRate < 0.015 && (rttMs === null || rttMs < 55)) abrLevel = abrLevel === 'low' ? 'med' : (abrLevel === 'med' ? 'high' : 'ultra');
+          abrEl.textContent = `${profiles[abrLevel].label}${isLocal ? ' • LAN' : ''}`;
+          if (prev !== abrLevel) await applySenderParams(pc);
+        } else abrEl.textContent = `${getActiveProfile().label}${isLocal ? ' • LAN' : ''}`;
+      } catch {}
+    }, 2000);
+  }
+
+  qualitySel.onchange = async () => {
+    if (qualitySel.value !== 'auto') abrLevel = qualitySel.value;
+    if (call && call.peerConnection) await applySenderParams(call.peerConnection);
+    abrEl.textContent = qualitySel.value === 'auto' ? 'تلقائي' : getActiveProfile().label;
+  };
+
+  function cleanupBroadcast(msg = 'تم إيقاف البث') {
+    clearInterval(statsTimer);
+    if (compositeStop) { compositeStop(); compositeStop = null; }
+    if (dataConn) { try { dataConn.close(); } catch {} dataConn = null; }
+    if (call) { try { call.close(); } catch {} call = null; }
+    if (peer) { try { peer.destroy(); } catch {} peer = null; }
+    if (remote.srcObject) { remote.srcObject.getTracks().forEach(t => t.stop()); remote.srcObject = null; }
+    remote.style.display = 'none'; remoteControls.style.display = 'none'; rttEl.textContent = '-'; abrEl.textContent = 'تلقائي'; st.textContent = msg;
+  }
+
+  document.getElementById('stopBroadcast').onclick = () => cleanupBroadcast('تم قطع البث');
+  document.getElementById('startBroadcast').onclick = () => {
+    const cam = document.getElementById('cam');
+    if (!cam || !cam.srcObject) { st.textContent = 'شغّل المراقبة الأول'; return; }
+    cleanupBroadcast('');
+    const code = makeCode(); peer = new Peer(code, peerConfig);
+    peer.on('open', id => { codeInput.value = id; st.textContent = `كود البث: ${id}`; });
+    peer.on('connection', conn => { dataConn = conn; conn.on('data', d => { if (d && d.cmd) document.getElementById({ flip: 'front', night: 'night', heat: 'heatToggle', snap: 'snapNow' }[d.cmd])?.click(); }); });
+    peer.on('call', c => {
+      call = c; c.answer(buildCompositeStream());
+      if (c.peerConnection) c.peerConnection.onconnectionstatechange = async () => { if (c.peerConnection.connectionState === 'connected') { await applySenderParams(c.peerConnection); startAdaptiveMonitor(c.peerConnection); st.textContent = 'البث متصل (30fps+)'; } };
+    });
+    peer.on('disconnected', () => { if (peer && !peer.destroyed) peer.reconnect(); });
+    peer.on('error', e => { st.textContent = 'خطأ: ' + e.type; });
+  };
+
+  document.getElementById('receiveBroadcast').onclick = () => {
+    const code = codeInput.value.trim(); if (!code) { st.textContent = 'اكتب كود البث'; return; }
+    cleanupBroadcast(''); peer = new Peer(peerConfig);
+    peer.on('open', () => {
+      dataConn = peer.connect(code, { reliable: true });
+      dataConn.on('open', () => { remoteControls.style.display = 'flex'; });
+      const dummy = document.createElement('canvas'); dummy.width = 4; dummy.height = 4;
+      call = peer.call(code, dummy.captureStream(1));
+      call.on('stream', stream => { remote.srcObject = stream; remote.style.display = 'block'; remoteControls.style.display = 'flex'; tuneReceiverLowLatency(remote, call.peerConnection); startAdaptiveMonitor(call.peerConnection); st.textContent = 'البث شغال على اللابتوب'; });
+      call.on('close', () => cleanupBroadcast('أنهى المرسل البث'));
+      call.on('error', e => { st.textContent = 'خطأ: ' + e.type; });
+    });
+    peer.on('error', e => { st.textContent = 'خطأ: ' + e.type; });
+  };
+
+  document.getElementById('remoteFlip').onclick = () => dataConn?.open && dataConn.send({ cmd: 'flip' });
+  document.getElementById('remoteNight').onclick = () => dataConn?.open && dataConn.send({ cmd: 'night' });
+  document.getElementById('remoteHeat').onclick = () => dataConn?.open && dataConn.send({ cmd: 'heat' });
+  document.getElementById('remoteSnap').onclick = () => dataConn?.open && dataConn.send({ cmd: 'snap' });
+  document.getElementById('remoteMute').onclick = e => { remote.muted = !remote.muted; e.target.textContent = remote.muted ? 'إلغاء الكتم' : 'كتم الصوت'; };
+  document.getElementById('remotePiP').onclick = async () => { try { if (document.pictureInPictureElement) await document.exitPictureInPicture(); else if (remote.requestPictureInPicture) await remote.requestPictureInPicture(); } catch {} };
+})();
+</script>
+</body>
+</html>

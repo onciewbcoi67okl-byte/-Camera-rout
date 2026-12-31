@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IRFAN SMART CAMERA 7.5 PRO-STREAM</title>
+<title>IRFAN SMART CAMERA 7.6 ULTRA-LOW-LATENCY</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
 
 <header>
-  <h1><span class="dot" id="dot"></span>IRFAN SMART CAMERA 7.5 PRO-STREAM</h1>
+  <h1><span class="dot" id="dot"></span>IRFAN SMART CAMERA 7.6 ULTRA-LOW-LATENCY</h1>
   <div id="date"></div>
 </header>
 
@@ -32,6 +32,7 @@
   <div class="stat"><b id="fps">0</b>لقطة/ثانية</div>
   <div class="stat"><b id="tensors">0</b>Tensors</div>
   <div class="stat"><b id="rttVal">-</b>زمن البث (ms)</div>
+  <div class="stat"><b id="abrMode">تلقائي</b>جودة الشبكة</div>
 </div>
 
 <div class="panel">
@@ -42,9 +43,11 @@
     <button id="stopBroadcast" class="danger">قطع البث</button>
     <input id="broadcastCode" type="text" placeholder="كود البث" style="padding:11px;border-radius:11px;max-width:190px">
     <select id="streamQuality">
-      <option value="low">جودة منخفضة (توفير)</option>
-      <option value="med" selected>جودة متوسطة (18fps)</option>
-      <option value="high">جودة عالية (24fps)</option>
+      <option value="auto" selected>تلقائي ذكي (حتى 30fps)</option>
+      <option value="ultra">فائق 30fps+ (HD)</option>
+      <option value="high">عالي 30fps</option>
+      <option value="med">متوازن 30fps</option>
+      <option value="low">توفير 24fps</option>
     </select>
     <div id="broadcastStatus" style="width:100%;text-align:center;font-size:13px;color:#8b949e"></div>
     <div id="remoteControls" class="row" style="display:none;width:100%;justify-content:center">
@@ -329,10 +332,10 @@
   async function startCamera() {
     if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
     const tries = chosenCamId
-      ? [{ video: { deviceId: { exact: chosenCamId } }, audio: false }, { video: true, audio: false }]
+      ? [{ video: { deviceId: { exact: chosenCamId }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, min: 24 } }, audio: false }, { video: true, audio: false }]
       : [
-          { video: { facingMode: { ideal: useFront ? 'user' : 'environment' }, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false },
-          { video: { width: { ideal: 640 }, height: { ideal: 480 } }, audio: false },
+          { video: { facingMode: { ideal: useFront ? 'user' : 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, min: 24 } }, audio: false },
+          { video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }, audio: false },
           { video: true, audio: false }
         ];
     let stream = null, lastErr = null;
@@ -810,7 +813,7 @@
       if (Date.now() - fpsAt >= 1000) { $('fps').textContent = frames; frames = 0; fpsAt = Date.now(); }
     } finally {
       loopBusy = false;
-      if (running && !pausedByTab) loopTimer = setTimeout(() => requestAnimationFrame(loop), Math.max(0, 60 - (performance.now() - t0)));
+      if (running && !pausedByTab) loopTimer = setTimeout(() => requestAnimationFrame(loop), Math.max(0, 33 - (performance.now() - t0)));
     }
   }
 
@@ -960,22 +963,37 @@
 <script>
 (() => {
   let peer = null, call = null, dataConn = null, compositeStop = null, statsTimer = null;
+  let lastPacketsLost = 0, lastPacketsSent = 0, abrLevel = 'med';
+
   const st = document.getElementById('broadcastStatus');
   const codeInput = document.getElementById('broadcastCode');
   const qualitySel = document.getElementById('streamQuality');
   const remote = document.getElementById('remoteVideo');
   const remoteControls = document.getElementById('remoteControls');
   const rttEl = document.getElementById('rttVal');
+  const abrEl = document.getElementById('abrMode');
 
   const peerConfig = {
-    config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+      ]
+    }
   };
 
-  const presets = {
-    low:  { fps: 12, maxBitrate: 350000, scale: 0.75 },
-    med:  { fps: 18, maxBitrate: 900000, scale: 1 },
-    high: { fps: 24, maxBitrate: 2000000, scale: 1 }
+  const profiles = {
+    ultra: { fps: 30, maxBitrate: 4500000, scale: 1.0,  resCap: 1280, label: 'فائق 30fps' },
+    high:  { fps: 30, maxBitrate: 3000000, scale: 1.0,  resCap: 960,  label: 'عالي 30fps' },
+    med:   { fps: 30, maxBitrate: 1800000, scale: 1.0,  resCap: 720,  label: 'متوازن 30fps' },
+    low:   { fps: 24, maxBitrate: 900000,  scale: 1.35, resCap: 640,  label: 'توفير 24fps' }
   };
+
+  function getActiveProfile() {
+    const mode = qualitySel.value;
+    if (mode === 'auto') return profiles[abrLevel] || profiles.med;
+    return profiles[mode] || profiles.med;
+  }
 
   function makeCode() {
     const arr = new Uint32Array(2);
@@ -983,67 +1001,159 @@
     return 'irfan-' + arr[0].toString(36) + arr[1].toString(36).slice(0, 4);
   }
 
+  function tuneReceiverLowLatency(videoEl, pc) {
+    try {
+      if ('playoutDelayHint' in videoEl) videoEl.playoutDelayHint = 0;
+      if (pc && pc.getReceivers) {
+        pc.getReceivers().forEach(r => {
+          if (r.track && r.track.kind === 'video') {
+            if ('jitterBufferTarget' in r) r.jitterBufferTarget = 0;
+            try { r.track.contentHint = 'motion'; } catch {}
+          }
+        });
+      }
+    } catch {}
+  }
+
   function buildCompositeStream() {
     const cam = document.getElementById('cam');
     const draw = document.getElementById('draw');
     const heat = document.getElementById('heat');
-    const p = presets[qualitySel.value] || presets.med;
+    const prof = getActiveProfile();
 
     const out = document.createElement('canvas');
     const baseW = draw.width || cam.videoWidth || 640;
     const baseH = draw.height || cam.videoHeight || 480;
-    out.width = Math.max(240, Math.round(baseW * p.scale));
-    out.height = Math.max(180, Math.round(baseH * p.scale));
-    const octx = out.getContext('2d');
+    const capScale = Math.min(1, prof.resCap / Math.max(baseW, baseH));
+    out.width = Math.max(320, Math.round(baseW * capScale));
+    out.height = Math.max(240, Math.round(baseH * capScale));
+    const octx = out.getContext('2d', { alpha: false, desynchronized: true });
 
-    let raf = null, last = 0;
-    const render = now => {
-      if (now - last >= 1000 / p.fps) {
-        last = now;
-        if (cam.readyState >= 2) octx.drawImage(cam, 0, 0, out.width, out.height);
-        if (heat && heat.style.display !== 'none' && heat.width) {
-          octx.save(); octx.globalAlpha = 0.65;
-          octx.drawImage(heat, 0, 0, out.width, out.height);
-          octx.restore();
+    let stopped = false, frameId = null;
+    const intervalMs = 1000 / prof.fps;
+    let lastDraw = 0;
+
+    const tick = now => {
+      if (stopped) return;
+      if (now - lastDraw >= intervalMs - 1) {
+        lastDraw = now;
+        if (cam.readyState >= 2) {
+          octx.drawImage(cam, 0, 0, out.width, out.height);
+          if (heat && heat.style.display !== 'none' && heat.width) {
+            octx.save();
+            octx.globalAlpha = 0.65;
+            octx.drawImage(heat, 0, 0, out.width, out.height);
+            octx.restore();
+          }
+          if (draw.width) octx.drawImage(draw, 0, 0, out.width, out.height);
         }
-        if (draw.width) octx.drawImage(draw, 0, 0, out.width, out.height);
       }
-      raf = requestAnimationFrame(render);
+      if (typeof cam.requestVideoFrameCallback === 'function') {
+        frameId = cam.requestVideoFrameCallback(() => tick(performance.now()));
+      } else {
+        frameId = requestAnimationFrame(tick);
+      }
     };
-    raf = requestAnimationFrame(render);
-    const stream = out.captureStream(p.fps);
-    compositeStop = () => cancelAnimationFrame(raf);
+
+    if (typeof cam.requestVideoFrameCallback === 'function') {
+      frameId = cam.requestVideoFrameCallback(() => tick(performance.now()));
+    } else {
+      frameId = requestAnimationFrame(tick);
+    }
+
+    const stream = out.captureStream(prof.fps);
+    const vtrack = stream.getVideoTracks()[0];
+    if (vtrack) {
+      try { vtrack.contentHint = 'motion'; } catch {}
+    }
+
+    compositeStop = () => {
+      stopped = true;
+      if (frameId !== null) {
+        if (typeof cam.cancelVideoFrameCallback === 'function') {
+          try { cam.cancelVideoFrameCallback(frameId); } catch {}
+        }
+        cancelAnimationFrame(frameId);
+      }
+    };
     return stream;
   }
 
-  async function applyBitrate(pc) {
+  async function applySenderParams(pc) {
     if (!pc) return;
-    const p = presets[qualitySel.value] || presets.med;
+    const prof = getActiveProfile();
     for (const sender of pc.getSenders()) {
       if (sender.track && sender.track.kind === 'video') {
+        try { sender.track.contentHint = 'motion'; } catch {}
         const params = sender.getParameters();
         params.encodings = params.encodings && params.encodings.length ? params.encodings : [{}];
-        params.encodings[0].maxBitrate = p.maxBitrate;
-        params.encodings[0].maxFramerate = p.fps;
+        params.encodings[0].maxBitrate = prof.maxBitrate;
+        params.encodings[0].maxFramerate = prof.fps;
+        params.encodings[0].scaleResolutionDownBy = prof.scale;
+        params.degradationPreference = qualitySel.value === 'ultra' ? 'balanced' : 'maintain-framerate';
         try { await sender.setParameters(params); } catch {}
       }
     }
   }
 
-  function startStatsMonitor(pc) {
+  function startAdaptiveMonitor(pc) {
     clearInterval(statsTimer);
     if (!pc) return;
+    lastPacketsLost = 0; lastPacketsSent = 0;
+
     statsTimer = setInterval(async () => {
       try {
         const rep = await pc.getStats();
+        let rttMs = null, sent = 0, lost = 0, isLocal = false;
+
         rep.forEach(r => {
-          if (r.type === 'candidate-pair' && r.state === 'succeeded' && typeof r.currentRoundTripTime === 'number') {
-            rttEl.textContent = Math.round(r.currentRoundTripTime * 1000);
+          if (r.type === 'candidate-pair' && r.state === 'succeeded') {
+            if (typeof r.currentRoundTripTime === 'number') {
+              rttMs = Math.round(r.currentRoundTripTime * 1000);
+            }
+          }
+          if (r.type === 'remote-candidate' && (r.candidateType === 'host' || r.candidateType === 'prflx')) {
+            isLocal = true;
+          }
+          if (r.type === 'outbound-rtp' && r.kind === 'video') {
+            sent = r.packetsSent || 0;
+          }
+          if (r.type === 'remote-inbound-rtp' && r.kind === 'video') {
+            lost = r.packetsLost || 0;
           }
         });
+
+        if (rttMs !== null) rttEl.textContent = rttMs;
+
+        const dSent = Math.max(1, sent - lastPacketsSent);
+        const dLost = Math.max(0, lost - lastPacketsLost);
+        lastPacketsSent = sent; lastPacketsLost = lost;
+        const lossRate = dLost / dSent;
+
+        if (qualitySel.value === 'auto') {
+          const prev = abrLevel;
+          if (lossRate > 0.08 || (rttMs !== null && rttMs > 180)) {
+            abrLevel = abrLevel === 'ultra' ? 'high' : (abrLevel === 'high' ? 'med' : 'low');
+          } else if (lossRate < 0.015 && (rttMs === null || rttMs < 55)) {
+            abrLevel = abrLevel === 'low' ? 'med' : (abrLevel === 'med' ? 'high' : 'ultra');
+          }
+          const prof = profiles[abrLevel];
+          abrEl.textContent = `${prof.label}${isLocal ? ' • LAN' : ''}`;
+          if (prev !== abrLevel) await applySenderParams(pc);
+        } else {
+          const prof = profiles[qualitySel.value] || profiles.med;
+          abrEl.textContent = `${prof.label}${isLocal ? ' • LAN' : ''}`;
+        }
       } catch {}
-    }, 2500);
+    }, 2000);
   }
+
+  qualitySel.onchange = async () => {
+    if (qualitySel.value !== 'auto') abrLevel = qualitySel.value;
+    if (call && call.peerConnection) await applySenderParams(call.peerConnection);
+    const prof = getActiveProfile();
+    abrEl.textContent = qualitySel.value === 'auto' ? 'تلقائي ذكي' : prof.label;
+  };
 
   function cleanupBroadcast(msg = 'تم إيقاف البث') {
     clearInterval(statsTimer);
@@ -1058,6 +1168,7 @@
     remote.style.display = 'none';
     remoteControls.style.display = 'none';
     rttEl.textContent = '-';
+    abrEl.textContent = 'تلقائي';
     st.textContent = msg;
   }
 
@@ -1078,7 +1189,7 @@
     peer = new Peer(code, peerConfig);
     peer.on('open', id => {
       codeInput.value = id;
-      st.textContent = `كود البث: ${id} — أدخله على اللابتوب واضغط «استقبل البث»`;
+      st.textContent = `كود البث: ${id} — أدخله على اللابتوب واضغط «استقبل البث» (مباشر على الشبكة المحلية)`;
     });
     peer.on('connection', conn => {
       dataConn = conn;
@@ -1088,13 +1199,16 @@
       call = c;
       const stream = buildCompositeStream();
       c.answer(stream);
-      c.peerConnection.onconnectionstatechange = () => {
-        if (c.peerConnection.connectionState === 'connected') {
-          applyBitrate(c.peerConnection);
-          startStatsMonitor(c.peerConnection);
-          st.textContent = 'البث المركّب متصل ومباشر';
-        }
-      };
+      const pc = c.peerConnection;
+      if (pc) {
+        pc.onconnectionstatechange = async () => {
+          if (pc.connectionState === 'connected') {
+            await applySenderParams(pc);
+            startAdaptiveMonitor(pc);
+            st.textContent = 'البث المباشر متصل بأقل تأخير (30fps+)';
+          }
+        };
+      }
     });
     peer.on('disconnected', () => { if (peer && !peer.destroyed) peer.reconnect(); });
     peer.on('error', e => { st.textContent = 'مشكلة في البث: ' + e.type; });
@@ -1102,7 +1216,7 @@
 
   document.getElementById('receiveBroadcast').onclick = () => {
     const code = codeInput.value.trim();
-    if (!code) { st.textContent = 'اكتب كود البث اللي ظهر على الجهاز المرسل الأول'; return; }
+    if (!code) { st.textContent = 'اكتب كود البث اللي ظهر على الموبايل الأول'; return; }
     cleanupBroadcast('');
     peer = new Peer(peerConfig);
     peer.on('open', () => {
@@ -1110,7 +1224,7 @@
       dataConn.on('open', () => { remoteControls.style.display = 'flex'; });
 
       const dummyCanvas = document.createElement('canvas');
-      dummyCanvas.width = 16; dummyCanvas.height = 16;
+      dummyCanvas.width = 4; dummyCanvas.height = 4;
       const dummyStream = dummyCanvas.captureStream(1);
       call = peer.call(code, dummyStream);
 
@@ -1118,8 +1232,9 @@
         remote.srcObject = stream;
         remote.style.display = 'block';
         remoteControls.style.display = 'flex';
-        startStatsMonitor(call.peerConnection);
-        st.textContent = 'البث المركّب وصل على اللابتوب';
+        tuneReceiverLowLatency(remote, call.peerConnection);
+        startAdaptiveMonitor(call.peerConnection);
+        st.textContent = 'البث وصل على اللابتوب — وضع زمن تأخير منخفض';
       });
       call.on('close', () => cleanupBroadcast('أنهى المرسل البث'));
       call.on('error', e => { st.textContent = 'مشكلة في الاستقبال: ' + e.type; });
