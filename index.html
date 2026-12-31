@@ -3,93 +3,254 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IRFAN SMART CAMERA 3.0</title>
+<title>IRFAN SMART CAMERA 4.0 PRO</title>
 <style>
-*{box-sizing:border-box}
-body{font-family:system-ui,'Segoe UI',sans-serif;background:#0a0e14;color:#e6edf3;margin:0;padding:16px}
-header{display:flex;justify-content:space-between;align-items:center;max-width:900px;margin:auto;flex-wrap:wrap;gap:8px}
-h1{font-size:22px;margin:0}
-.dot{width:11px;height:11px;border-radius:50%;background:#f85149;display:inline-block;margin-left:6px}
-.dot.live{background:#3fb950;box-shadow:0 0 10px #3fb950}
-#wrap{position:relative;max-width:900px;margin:12px auto;background:#000;border-radius:18px;overflow:hidden;border:1px solid #21262d;box-shadow:0 12px 40px rgba(0,0,0,.5)}
-video{width:100%;display:block}
-#draw{width:100%;height:100%;display:block}
-#draw{position:absolute;inset:0;touch-action:none}
-#hud{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:999px;font-size:14px;backdrop-filter:blur(6px)}
-#clock{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:999px;font-size:14px}
-.panel{max-width:900px;margin:10px auto;background:#11161d;border:1px solid #21262d;border-radius:16px;padding:14px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.stat{background:#0d1117;border:1px solid #21262d;border-radius:12px;padding:10px;text-align:center}
-.stat b{font-size:24px;display:block;color:#58a6ff}
-button{background:#1f6feb;color:#fff;border:0;padding:11px 15px;border-radius:11px;font-size:15px;margin:4px;cursor:pointer;transition:.15s}
-button:hover{filter:brightness(1.15)}
-button.on{background:#238636}button.off{background:#21262d;color:#c9d1d9}
-button.danger{background:#da3633}
-#status{text-align:center;font-size:17px;min-height:26px;margin:8px}
-#log{max-height:340px;overflow:auto}
-.ev{display:flex;gap:12px;align-items:center;border-bottom:1px solid #21262d;padding:8px 0}
-.ev img,.ev video{width:120px;border-radius:10px}
-.tag{background:#1f6feb;border-radius:999px;padding:2px 10px;font-size:12px}
-label{font-size:14px}
-input[type=range]{vertical-align:middle;accent-color:#1f6feb}
-select{background:#21262d;color:#fff;border:1px solid #30363d;border-radius:8px;padding:8px}
+  :root {
+    --bg: #0a0e14;
+    --panel: #11161d;
+    --card: #0d1117;
+    --border: #21262d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --blue: #1f6feb;
+    --green: #238636;
+    --red: #da3633;
+    --amber: #d29922;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, 'Segoe UI', Tahoma, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 14px;
+    line-height: 1.5;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 960px;
+    margin: auto;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  h1 { font-size: 20px; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: #f85149; display: inline-block; }
+  .dot.live { background: #3fb950; box-shadow: 0 0 10px #3fb950; }
+  #status {
+    text-align: center;
+    font-size: 15px;
+    min-height: 24px;
+    margin: 8px auto;
+    max-width: 960px;
+    color: #c9d1d9;
+  }
+  #wrap {
+    position: relative;
+    max-width: 960px;
+    margin: 10px auto;
+    background: #000;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 36px rgba(0,0,0,.5);
+  }
+  video { width: 100%; display: block; }
+  #draw { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #hud, #clock {
+    position: absolute;
+    top: 10px;
+    background: rgba(0,0,0,.62);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    backdrop-filter: blur(6px);
+  }
+  #hud { right: 10px; }
+  #clock { left: 10px; }
+  .panel {
+    max-width: 960px;
+    margin: 10px auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat b { font-size: 22px; display: block; color: #58a6ff; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .row:last-child { margin-bottom: 0; }
+  button, .file-btn {
+    background: var(--blue);
+    color: #fff;
+    border: 0;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: .15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  button:hover, .file-btn:hover { filter: brightness(1.12); }
+  button.on { background: var(--green); }
+  button.off, .file-btn { background: #21262d; color: #c9d1d9; }
+  button.danger { background: var(--red); }
+  button.sm { padding: 4px 9px; font-size: 12px; border-radius: 7px; }
+  label { font-size: 13px; color: #c9d1d9; display: inline-flex; align-items: center; gap: 6px; }
+  input[type=range] { vertical-align: middle; accent-color: var(--blue); }
+  input[type=text], input[type=password], input[type=time], input[type=number], select {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .chip.ignore { border-color: #f85149; color: #ff7b72; }
+  .chip.zone { border-color: #f0b429; color: #f0b429; }
+  .chip button { background: transparent; color: inherit; padding: 0 3px; font-size: 14px; }
+  #log { max-height: 380px; overflow: auto; margin-top: 10px; }
+  .ev {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0;
+  }
+  .ev-media { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+  .ev img, .ev video { width: 128px; border-radius: 8px; background: #000; }
+  .ev-body { flex: 1; min-width: 160px; }
+  .ev-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .tag {
+    background: var(--blue);
+    color: #fff;
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-size: 11px;
+    margin-right: 4px;
+  }
+  .tag.owner { background: var(--green); }
+  .tag.alert { background: var(--red); }
+  hr.sep { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
 </style>
 </head>
 <body>
+
 <header>
-  <h1><span class="dot" id="dot"></span>IRFAN SMART CAMERA 3.0</h1>
-  <div id="date"></div>
+  <h1><span class="dot" id="dot"></span>IRFAN SMART CAMERA 4.0 PRO</h1>
+  <div id="date" style="font-size:13px;color:var(--muted)"></div>
 </header>
-<div id="status">اضغط تشغيل المراقبة واسمح للكاميرا</div>
+
+<div id="status">اضغط «تشغيل المراقبة» واسمح للمتصفح بالوصول للكاميرا</div>
+
 <div id="wrap">
   <video id="cam" autoplay playsinline muted></video>
   <canvas id="draw"></canvas>
-  <div id="hud">واقفة</div>
+  <div id="hud">متوقفة</div>
   <div id="clock"></div>
 </div>
 
 <div class="panel stats">
-  <div class="stat"><b id="nowCount">0</b>أشخاص دلوقتي</div>
+  <div class="stat"><b id="nowCount">0</b>أشخاص الآن</div>
   <div class="stat"><b id="enterCount">0</b>مرات الدخول</div>
   <div class="stat"><b id="maxCount">0</b>أعلى عدد</div>
   <div class="stat"><b id="motionPct">0%</b>الحركة</div>
-  <div class="stat"><b id="fps">0</b>سرعة الكشف/ث</div>
+  <div class="stat"><b id="fps">0</b>لقطة/ثانية</div>
 </div>
 
 <div class="panel">
-  <button id="start">تشغيل المراقبة</button>
-  <button id="sound" class="off">الصوت: مقفول</button>
-  <button id="voice" class="off">النطق: مقفول</button>
-  <button id="front" class="off">الكاميرا: خلفية</button>
-  <select id="camList" style="display:none"></select>
-  <button id="night" class="off">وضع الليل: مقفول</button>
-  <button id="learnFace" class="off">علمني وشك</button>
-  <button id="forgetFace" class="off">انسَ وشي</button>
-  <br>
-  <label>منطقة جديدة:
-    <select id="zoneName">
-      <option>الباب</option><option>الشباك</option><option>المكتب</option><option>السرير</option><option>منطقة عامة</option>
-    </select>
-  </label>
-  <button id="addZone" class="off">ارسم منطقة مراقبة</button>
-  <button id="addIgnore" class="off">ارسم منطقة تجاهل</button>
-  <button id="clearZones" class="danger">امسح كل المناطق</button>
-  <br>
-  <label>حساسية كشف الشخص <input type="range" id="conf" min="30" max="85" value="35"> <span id="confVal">35%</span></label>
-</div>
-
-<div class="panel">
-  <b>سجل الأحداث</b>
-  <button id="clearLog" class="off" style="float:left">مسح السجل</button>
-  <button id="exportBtn" class="off">تصدير السجل والإعدادات</button>
-  <label class="off" style="display:inline-block;background:#21262d;color:#c9d1d9;padding:11px 15px;border-radius:11px;cursor:pointer;margin:4px">استيراد نسخة<input type="file" id="importFile" accept=".json" style="display:none"></label>
-  <button id="wipeBtn" class="danger">حذف كل البيانات المحلية</button>
-  <button id="notifyBtn" class="off">تفعيل إشعارات المتصفح</button>
-  <div style="margin-top:10px">
-    <input id="apiKey" type="password" placeholder="مفتاح Gemini المجاني (اختياري، لوصف المشهد)" style="width:min(420px,90%);padding:11px;border-radius:11px;border:1px solid #30363d;background:#0d1117;color:#fff">
-    <button id="saveKey" class="off">حفظ المفتاح</button>
-    <button id="describeBtn" class="off">اوصف المشهد دلوقتي</button>
+  <div class="row">
+    <button id="start">تشغيل المراقبة</button>
+    <button id="sound" class="off">الصوت: مقفول</button>
+    <button id="voice" class="off">النطق: مقفول</button>
+    <button id="front" class="off">الكاميرا: خلفية</button>
+    <select id="camList" style="display:none"></select>
+    <button id="night" class="off">وضع الليل: مقفول</button>
+    <button id="poseToggle" class="on">كشف الوضعية: شغال</button>
+    <button id="learnFace" class="off">علّمني وشي</button>
+    <button id="forgetFace" class="off">انسَ وشي</button>
   </div>
+
+  <hr class="sep">
+
+  <div class="row">
+    <label>منطقة جديدة:
+      <select id="zoneName">
+        <option>الباب</option>
+        <option>الشباك</option>
+        <option>المكتب</option>
+        <option>السرير</option>
+        <option>منطقة عامة</option>
+      </select>
+    </label>
+    <button id="addZone" class="off">ارسم منطقة مراقبة</button>
+    <button id="addIgnore" class="off">ارسم منطقة تجاهل</button>
+    <button id="clearZones" class="danger">امسح كل المناطق</button>
+  </div>
+  <div id="zoneList" class="chips"></div>
+
+  <hr class="sep">
+
+  <div class="row" style="gap:16px">
+    <label>حساسية الكشف <input type="range" id="conf" min="30" max="85" value="40"> <span id="confVal">40%</span></label>
+    <label>تهدئة التنبيه (ثانية) <input type="number" id="cooldown" min="2" max="120" value="6" style="width:70px"></label>
+    <label><input type="checkbox" id="schedOn"> تفعيل بالجدول الزمني</label>
+    <label>من <input type="time" id="schedFrom" value="22:00"></label>
+    <label>إلى <input type="time" id="schedTo" value="07:00"></label>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="row" style="justify-content:space-between">
+    <b>سجل الأحداث</b>
+    <div class="row" style="margin:0">
+      <button id="snapNow" class="off">التقط صورة</button>
+      <button id="notifyBtn" class="off">تفعيل الإشعارات</button>
+      <button id="exportBtn" class="off">تصدير نسخة</button>
+      <label class="file-btn">استيراد نسخة<input type="file" id="importFile" accept=".json" style="display:none"></label>
+      <button id="clearLog" class="off">مسح السجل</button>
+      <button id="wipeBtn" class="danger">حذف كل البيانات</button>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <div class="row">
+    <input id="apiKey" type="password" placeholder="مفتاح Gemini (اختياري، يُحفظ محليًا على جهازك فقط)" style="flex:1;min-width:220px">
+    <select id="modelName">
+      <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+      <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+    </select>
+    <label><input type="checkbox" id="autoDescribe"> وصف تلقائي (كل 20ث)</label>
+    <button id="saveKey" class="off">حفظ الإعدادات</button>
+    <button id="describeBtn" class="off">اوصف المشهد الآن</button>
+  </div>
+
   <div id="log"></div>
 </div>
 
@@ -98,394 +259,733 @@ select{background:#21262d;color:#fff;border:1px solid #30363d;border-radius:8px;
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js"></script>
 <script>
-const $=id=>document.getElementById(id);
-const video=$('cam'),canvas=$('draw'),ctx=canvas.getContext('2d');
-let model=null,running=false,soundOn=false,voiceOn=false,useFront=false,nightOn=false;
-let tracks=new Map(),nextId=1,enterTotal=0,maxPeople=0,lastAlertAt=0;
-let zones=[],ignores=[],drawMode=null,drawStart=null;
-try{zones=JSON.parse(localStorage.getItem('zones')||'[]');ignores=JSON.parse(localStorage.getItem('ignores')||'[]');}catch(e){}
-let prevFrame=null;const mCan=document.createElement('canvas'),mCtx=mCan.getContext('2d',{willReadFrequently:true});
-let myFace=null,faceReady=false,knownInside=false,lastFaceAt=0;
-try{const f=localStorage.getItem('myFace');if(f)myFace=new Float32Array(JSON.parse(f));}catch(e){}
-let ringChunks=[],ringRec=null,frames=0,fpsAt=Date.now();
-let poseDetector=null,lastPoseAt=0,poseBox=null,poseSeenAt=0;
+(() => {
+  const $ = id => document.getElementById(id);
+  const video = $('cam'), canvas = $('draw'), ctx = canvas.getContext('2d');
 
-setInterval(()=>{
-  const n=new Date();
-  $('clock').textContent=n.toLocaleTimeString('ar-EG');
-  $('date').textContent=n.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
-},500);
-$('conf').oninput=()=>$('confVal').textContent=$('conf').value+'%';
+  // --- الحالة ---
+  let model = null, running = false, loopBusy = false, loopTimer = null;
+  let soundOn = false, voiceOn = false, useFront = false, nightOn = false, poseOn = true;
+  let chosenCamId = null;
+  let tracks = new Map(), nextId = 1, enterTotal = 0, maxPeople = 0, lastAlertAt = 0;
+  let zones = [], ignores = [], drawMode = null, drawStart = null;
+  let myFace = null, faceReady = false, faceBusy = false, lastFaceAt = 0;
+  let poseDetector = null, poseBusy = false, lastPoseAt = 0, poseBox = null, poseSeenAt = 0;
+  let prevFrame = null;
+  const mCan = document.createElement('canvas'), mCtx = mCan.getContext('2d', { willReadFrequently: true });
+  let ringChunks = [], ringRec = null, frames = 0, fpsAt = Date.now();
+  let audioCtx = null;
+  let lastDescribeAt = 0, describing = false;
+  const blobUrls = [];
 
-let chosenCamId=null;
-async function listCameras(){
-  try{
-    const devs=await navigator.mediaDevices.enumerateDevices();
-    const cams=devs.filter(d=>d.kind==='videoinput');
-    const sel=$('camList');
-    if(cams.length>1){
-      sel.style.display='inline-block';sel.innerHTML='';
-      cams.forEach((c,i)=>{
-        const o=document.createElement('option');
-        o.value=c.deviceId;o.textContent=c.label||('كاميرا '+(i+1));
-        sel.appendChild(o);
+  // تحميل البيانات المحفوظة
+  function safeJson(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; }
+  }
+  zones = safeJson('zones', []);
+  ignores = safeJson('ignores', []);
+  const savedFace = safeJson('myFace', null);
+  if (Array.isArray(savedFace) && savedFace.length) myFace = new Float32Array(savedFace);
+
+  $('apiKey').value = localStorage.getItem('geminiKey') || '';
+  $('modelName').value = localStorage.getItem('geminiModel') || 'gemini-2.0-flash';
+  $('autoDescribe').checked = localStorage.getItem('autoDescribe') === '1';
+  $('cooldown').value = localStorage.getItem('cooldown') || '6';
+  $('schedOn').checked = localStorage.getItem('schedOn') === '1';
+  $('schedFrom').value = localStorage.getItem('schedFrom') || '22:00';
+  $('schedTo').value = localStorage.getItem('schedTo') || '07:00';
+
+  // الساعة والتاريخ
+  setInterval(() => {
+    const n = new Date();
+    $('clock').textContent = n.toLocaleTimeString('ar-EG');
+    $('date').textContent = n.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+  }, 1000);
+
+  $('conf').oninput = () => $('confVal').textContent = $('conf').value + '%';
+  $('cooldown').onchange = () => localStorage.setItem('cooldown', $('cooldown').value);
+  $('schedOn').onchange = () => localStorage.setItem('schedOn', $('schedOn').checked ? '1' : '0');
+  $('schedFrom').onchange = () => localStorage.setItem('schedFrom', $('schedFrom').value);
+  $('schedTo').onchange = () => localStorage.setItem('schedTo', $('schedTo').value);
+
+  function inSchedule() {
+    if (!$('schedOn').checked) return true;
+    const now = new Date();
+    const cur = now.getHours() * 60 + now.getMinutes();
+    const [fh, fm] = $('schedFrom').value.split(':').map(Number);
+    const [th, tm] = $('schedTo').value.split(':').map(Number);
+    const start = fh * 60 + fm, end = th * 60 + tm;
+    return start <= end ? (cur >= start && cur <= end) : (cur >= start || cur <= end);
+  }
+
+  // --- إدارة المناطق ---
+  function renderZones() {
+    const box = $('zoneList');
+    box.innerHTML = '';
+    zones.forEach((z, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'chip zone';
+      const txt = document.createElement('span');
+      txt.textContent = `مراقبة: ${z.name}`;
+      const del = document.createElement('button');
+      del.textContent = '×';
+      del.title = 'حذف المنطقة';
+      del.onclick = () => { zones.splice(idx, 1); localStorage.setItem('zones', JSON.stringify(zones)); renderZones(); };
+      chip.append(txt, del);
+      box.appendChild(chip);
+    });
+    ignores.forEach((z, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'chip ignore';
+      const txt = document.createElement('span');
+      txt.textContent = `تجاهل ${idx + 1}`;
+      const del = document.createElement('button');
+      del.textContent = '×';
+      del.title = 'حذف منطقة التجاهل';
+      del.onclick = () => { ignores.splice(idx, 1); localStorage.setItem('ignores', JSON.stringify(ignores)); renderZones(); };
+      chip.append(txt, del);
+      box.appendChild(chip);
+    });
+  }
+  renderZones();
+
+  // --- الصوت والنطق ---
+  function speak(t) {
+    if (!voiceOn || !('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = 'ar-EG';
+    speechSynthesis.speak(u);
+  }
+  function beep() {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = 880;
+      o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.2, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+      o.start(); o.stop(audioCtx.currentTime + 0.4);
+    } catch {}
+  }
+
+  // --- الكاميرا والتسجيل الحلقي ---
+  async function listCameras() {
+    try {
+      const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+      const sel = $('camList');
+      if (cams.length > 1) {
+        sel.style.display = 'inline-block';
+        sel.innerHTML = '';
+        cams.forEach((c, i) => {
+          const o = document.createElement('option');
+          o.value = c.deviceId;
+          o.textContent = c.label || `كاميرا ${i + 1}`;
+          if (c.deviceId === chosenCamId) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.onchange = async () => { chosenCamId = sel.value; if (running) await startCamera(); };
+      }
+    } catch {}
+  }
+
+  async function startCamera() {
+    if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
+    const tries = chosenCamId
+      ? [{ video: { deviceId: { exact: chosenCamId } }, audio: false }, { video: true, audio: false }]
+      : [
+          { video: { facingMode: { ideal: useFront ? 'user' : 'environment' }, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false },
+          { video: { width: { ideal: 640 }, height: { ideal: 480 } }, audio: false },
+          { video: true, audio: false }
+        ];
+    let stream = null, lastErr = null;
+    for (const c of tries) {
+      try { stream = await navigator.mediaDevices.getUserMedia(c); break; }
+      catch (e) { lastErr = e; }
+    }
+    if (!stream) throw lastErr || new Error('تعذر العثور على كاميرا');
+    video.srcObject = stream;
+    await new Promise(res => {
+      if (video.readyState >= 1) return res();
+      video.onloadedmetadata = () => res();
+    });
+    await video.play();
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+    mCan.width = 128;
+    mCan.height = Math.max(1, Math.round(128 * canvas.height / canvas.width));
+    prevFrame = null;
+    listCameras();
+    startRing();
+  }
+
+  function startRing() {
+    try {
+      if (ringRec && ringRec.state === 'recording') ringRec.stop();
+      ringChunks = [];
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8' : 'video/webm';
+      ringRec = new MediaRecorder(video.srcObject, { mimeType: mime, videoBitsPerSecond: 750000 });
+      ringRec.ondataavailable = e => {
+        if (e.data && e.data.size) {
+          const now = Date.now();
+          ringChunks.push({ t: now, d: e.data });
+          ringChunks = ringChunks.filter(c => now - c.t < 12000);
+        }
+      };
+      ringRec.start(1000);
+    } catch {}
+  }
+
+  function clipFromRing(mediaWrap) {
+    setTimeout(() => {
+      const now = Date.now();
+      const parts = ringChunks.filter(c => now - c.t < 11000).map(c => c.d);
+      if (!parts.length) return;
+      const url = URL.createObjectURL(new Blob(parts, { type: 'video/webm' }));
+      blobUrls.push(url);
+      const v = document.createElement('video');
+      v.src = url; v.controls = true; v.muted = true;
+      mediaWrap.prepend(v);
+    }, 4500);
+  }
+
+  function snapshot() {
+    const c = document.createElement('canvas');
+    c.width = video.videoWidth || 640;
+    c.height = video.videoHeight || 480;
+    const x = c.getContext('2d');
+    if (nightOn) x.filter = 'brightness(1.8) contrast(1.2)';
+    x.drawImage(video, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.65);
+  }
+
+  // --- السجل الآمن بدون innerHTML ---
+  function renderSavedLog() {
+    $('log').innerHTML = '';
+    const items = safeJson('camLog', []).slice(0, 30);
+    items.forEach(ev => {
+      const row = document.createElement('div');
+      row.className = 'ev';
+      const body = document.createElement('div');
+      body.className = 'ev-body';
+      const title = document.createElement('b');
+      title.textContent = ev.text || '';
+      const meta = document.createElement('div');
+      meta.className = 'ev-meta';
+      meta.textContent = `${ev.day || ''} - ${ev.time || ''}`;
+      body.append(title, meta);
+      row.appendChild(body);
+      $('log').appendChild(row);
+    });
+  }
+  renderSavedLog();
+
+  function addEvent(text, zoneName, withClip, quiet, badgeType = '') {
+    const now = new Date();
+    const time = now.toLocaleTimeString('ar-EG');
+    const day = now.toLocaleDateString('ar-EG');
+
+    const div = document.createElement('div');
+    div.className = 'ev';
+    const mediaWrap = document.createElement('div');
+    mediaWrap.className = 'ev-media';
+
+    const imgUrl = running ? snapshot() : null;
+    if (imgUrl) {
+      const img = document.createElement('img');
+      img.src = imgUrl;
+      mediaWrap.appendChild(img);
+    }
+
+    const body = document.createElement('div');
+    body.className = 'ev-body';
+    const title = document.createElement('b');
+    title.textContent = text;
+    body.appendChild(title);
+
+    if (zoneName) {
+      const tag = document.createElement('span');
+      tag.className = 'tag' + (badgeType ? ' ' + badgeType : '');
+      tag.textContent = zoneName;
+      body.appendChild(tag);
+    }
+
+    const meta = document.createElement('div');
+    meta.className = 'ev-meta';
+    meta.textContent = `${day} - ${time}`;
+    body.appendChild(meta);
+
+    if (imgUrl) {
+      const dl = document.createElement('a');
+      dl.href = imgUrl;
+      dl.download = `irfan-cam-${Date.now()}.jpg`;
+      dl.textContent = 'تحميل الصورة';
+      dl.style.cssText = 'font-size:12px;color:#58a6ff;margin-top:4px;display:inline-block';
+      body.appendChild(dl);
+    }
+
+    div.append(mediaWrap, body);
+    $('log').prepend(div);
+
+    if (withClip && running) clipFromRing(mediaWrap);
+
+    if (!quiet && inSchedule()) {
+      beep();
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('كاميرا عرفان', { body: `${text} - ${time}` });
+      }
+      speak(text);
+    }
+
+    const old = safeJson('camLog', []);
+    old.unshift({ text, time, day });
+    try { localStorage.setItem('camLog', JSON.stringify(old.slice(0, 120))); } catch {}
+  }
+
+  // --- الحركة والمناطق و IoU ---
+  function motionPercent() {
+    if (!mCan.width || !mCan.height) return 0;
+    mCtx.drawImage(video, 0, 0, mCan.width, mCan.height);
+    const cur = mCtx.getImageData(0, 0, mCan.width, mCan.height).data;
+    if (!prevFrame) { prevFrame = cur; return 0; }
+    let changed = 0, total = 0;
+    for (let i = 0; i < cur.length; i += 16) {
+      const d = Math.abs(cur[i] - prevFrame[i]) + Math.abs(cur[i+1] - prevFrame[i+1]) + Math.abs(cur[i+2] - prevFrame[i+2]);
+      if (d > 60) changed++;
+      total++;
+    }
+    prevFrame = cur;
+    return total ? Math.round(changed / total * 100) : 0;
+  }
+
+  function inRect(cx, cy, r) {
+    return cx >= r.x * canvas.width && cx <= (r.x + r.w) * canvas.width &&
+           cy >= r.y * canvas.height && cy <= (r.y + r.h) * canvas.height;
+  }
+  function zoneOf(bbox) {
+    const cx = bbox[0] + bbox[2] / 2, cy = bbox[1] + bbox[3] / 2;
+    if (ignores.some(r => inRect(cx, cy, r))) return null;
+    if (!zones.length) return 'الكل';
+    const z = zones.find(r => inRect(cx, cy, r));
+    return z ? z.name : null;
+  }
+  function iou(a, b) {
+    const x1 = Math.max(a[0], b[0]), y1 = Math.max(a[1], b[1]);
+    const x2 = Math.min(a[0] + a[2], b[0] + b[2]), y2 = Math.min(a[1] + a[3], b[1] + b[3]);
+    if (x2 <= x1 || y2 <= y1) return 0;
+    const inter = (x2 - x1) * (y2 - y1);
+    return inter / (a[2] * a[3] + b[2] * b[3] - inter);
+  }
+
+  // --- الوجه والوضعية ---
+  async function loadFace() {
+    if (faceReady) return;
+    const base = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model/';
+    await faceapi.nets.tinyFaceDetector.loadFromUri(base);
+    await faceapi.nets.faceLandmark68TinyNet.loadFromUri(base);
+    await faceapi.nets.faceRecognitionNet.loadFromUri(base);
+    faceReady = true;
+  }
+  async function readFace() {
+    const d = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+      .withFaceLandmarks(true).withFaceDescriptor();
+    return d ? d.descriptor : null;
+  }
+
+  async function checkOwnerOnTracks() {
+    if (!myFace || !tracks.size || faceBusy || Date.now() - lastFaceAt < 2500) return;
+    faceBusy = true;
+    lastFaceAt = Date.now();
+    try {
+      await loadFace();
+      const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+        .withFaceLandmarks(true).withFaceDescriptor();
+      if (det) {
+        let s = 0;
+        for (let i = 0; i < det.descriptor.length; i++) {
+          const x = det.descriptor[i] - myFace[i]; s += x * x;
+        }
+        const isMatch = Math.sqrt(s) < 0.5;
+        const box = det.detection.box;
+        const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+        tracks.forEach(t => {
+          const [x, y, w, h] = t.bbox;
+          const inside = cx >= x && cx <= x + w && cy >= y && cy <= y + h;
+          if (inside && isMatch && !t.isOwner) {
+            t.isOwner = true;
+            addEvent('تم التعرف عليك يا عرفان (بدون تنبيه)', 'معروف', false, true, 'owner');
+          }
+        });
+      }
+    } catch {} finally { faceBusy = false; }
+  }
+
+  async function checkPose() {
+    if (!poseOn || poseBusy || Date.now() - lastPoseAt < 180) return;
+    poseBusy = true;
+    lastPoseAt = Date.now();
+    try {
+      if (!poseDetector) {
+        poseDetector = await poseDetection.createDetector(
+          poseDetection.SupportedModels.MoveNet,
+          { modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING }
+        );
+      }
+      const poses = await poseDetector.estimatePoses(video);
+      if (poses.length && poses[0].keypoints) {
+        const pts = poses[0].keypoints.filter(k => k.score > 0.2);
+        if (pts.length >= 3) {
+          const xs = pts.map(k => k.x), ys = pts.map(k => k.y);
+          const pad = 32;
+          const x = Math.max(0, Math.min(...xs) - pad);
+          const y = Math.max(0, Math.min(...ys) - pad);
+          const x2 = Math.min(canvas.width, Math.max(...xs) + pad);
+          const y2 = Math.min(canvas.height, Math.max(...ys) + pad);
+          poseSeenAt = Date.now();
+          poseBox = { x, y, w: Math.max(10, x2 - x), h: Math.max(10, y2 - y), pts };
+          return;
+        }
+      }
+      if (Date.now() - poseSeenAt > 1200) poseBox = null;
+    } catch {
+      if (Date.now() - poseSeenAt > 1200) poseBox = null;
+    } finally { poseBusy = false; }
+  }
+
+  function drawZones() {
+    zones.forEach(z => {
+      ctx.strokeStyle = '#f0b429'; ctx.lineWidth = 3; ctx.setLineDash([10, 6]);
+      ctx.strokeRect(z.x * canvas.width, z.y * canvas.height, z.w * canvas.width, z.h * canvas.height);
+      ctx.setLineDash([]); ctx.fillStyle = '#f0b429'; ctx.font = 'bold 18px sans-serif';
+      ctx.fillText(z.name, z.x * canvas.width + 8, z.y * canvas.height + 24);
+    });
+    ignores.forEach(z => {
+      ctx.strokeStyle = '#f85149'; ctx.lineWidth = 3; ctx.setLineDash([4, 6]);
+      ctx.strokeRect(z.x * canvas.width, z.y * canvas.height, z.w * canvas.width, z.h * canvas.height);
+      ctx.setLineDash([]); ctx.fillStyle = '#f85149'; ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('تجاهل', z.x * canvas.width + 8, z.y * canvas.height + 22);
+    });
+  }
+
+  // --- وصف المشهد بـ Gemini مع حد زمني ---
+  async function describeScene() {
+    const key = localStorage.getItem('geminiKey');
+    if (!key || !running) return null;
+    const mdl = $('modelName').value || 'gemini-2.0-flash';
+    try {
+      const img = snapshot().split(',')[1];
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(key)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: 'اوصف المشهد ده بالعربي المصري في جملة أو جملتين: مين موجود، بيعمل إيه، وفيه حاجة غريبة ولا لأ.' },
+              { inline_data: { mime_type: 'image/jpeg', data: img } }
+            ]
+          }]
+        })
       });
-      sel.onchange=async()=>{chosenCamId=sel.value;if(running)await startCamera();};
-    }
-  }catch(e){}
-}
-async function startCamera(){
-  if(video.srcObject)video.srcObject.getTracks().forEach(t=>t.stop());
-  const tries=chosenCamId
-    ?[{video:{deviceId:{exact:chosenCamId}},audio:false},{video:true,audio:false}]
-    :[{video:{facingMode:{ideal:useFront?'user':'environment'},width:{ideal:640},height:{ideal:480}},audio:false},
-      {video:{width:{ideal:640},height:{ideal:480}},audio:false},
-      {video:true,audio:false}];
-  let lastErr=null,stream=null;
-  for(const t of tries){
-    try{stream=await navigator.mediaDevices.getUserMedia(t);break;}
-    catch(e){lastErr=e;}
+      if (!r.ok) return null;
+      const j = await r.json();
+      return j.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+    } catch { return null; }
   }
-  if(!stream)throw lastErr||new Error('مش لاقي كاميرا');
-  video.srcObject=stream;
-  listCameras();
-  await video.play();
-  canvas.width=video.videoWidth;canvas.height=video.videoHeight;
-  mCan.width=128;mCan.height=Math.max(1,Math.round(128*video.videoHeight/video.videoWidth));
-  prevFrame=null;startRing();
-}
-function startRing(){
-  try{
-    if(ringRec&&ringRec.state==='recording')ringRec.stop();
-    ringChunks=[];
-    ringRec=new MediaRecorder(video.srcObject,{mimeType:'video/webm',videoBitsPerSecond:800000});
-    ringRec.ondataavailable=e=>{
-      if(e.data.size){ringChunks.push({t:Date.now(),d:e.data});
-        ringChunks=ringChunks.filter(c=>Date.now()-c.t<12000);}
+
+  async function safeDescribeScene() {
+    const now = Date.now();
+    if (describing || now - lastDescribeAt < 20000) return null;
+    describing = true;
+    lastDescribeAt = now;
+    try { return await describeScene(); } finally { describing = false; }
+  }
+
+  // --- الحلقة الرئيسية ---
+  async function loop() {
+    if (!running || loopBusy) return;
+    loopBusy = true;
+    const t0 = performance.now();
+    try {
+      const preds = await model.detect(video);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawZones();
+
+      const conf = $('conf').value / 100;
+      const people = [];
+      const seenLabels = [];
+
+      preds.forEach(p => {
+        if (p.score >= 0.35) seenLabels.push(`${p.class} ${Math.round(p.score * 100)}%`);
+        if (p.class === 'person' && p.score >= conf) {
+          const z = zoneOf(p.bbox);
+          if (z) people.push({ bbox: p.bbox, score: p.score, zone: z });
+        } else if (p.score >= 0.65) {
+          const [x, y, w, h] = p.bbox;
+          ctx.strokeStyle = '#58a6ff'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
+          ctx.fillStyle = '#58a6ff'; ctx.font = '16px sans-serif'; ctx.fillText(p.class, x, Math.max(18, y - 5));
+        }
+      });
+
+      checkPose();
+      if (poseOn && poseBox) {
+        const pb = [poseBox.x, poseBox.y, poseBox.w, poseBox.h];
+        const overlapsPerson = people.some(p => iou(p.bbox, pb) > 0.2);
+        if (!overlapsPerson && people.length === 0) {
+          const z = zoneOf(pb);
+          if (z) people.push({ bbox: pb, score: 0.85, zone: z });
+        }
+        ctx.fillStyle = '#00e5ff';
+        poseBox.pts.forEach(k => { ctx.beginPath(); ctx.arc(k.x, k.y, 4, 0, Math.PI * 2); ctx.fill(); });
+      }
+
+      const seen = new Set();
+      const cooldownMs = Math.max(2, Number($('cooldown').value) || 6) * 1000;
+
+      people.forEach(p => {
+        let best = null, bestV = 0.25;
+        tracks.forEach((t, id) => {
+          const v = iou(t.bbox, p.bbox);
+          if (v > bestV && !seen.has(id)) { bestV = v; best = id; }
+        });
+        if (best === null) {
+          best = nextId++;
+          enterTotal++;
+          $('enterCount').textContent = enterTotal;
+          tracks.set(best, { bbox: p.bbox, missed: 0, score: p.score, zone: p.zone, isOwner: false });
+          const now = Date.now();
+          const quiet = now - lastAlertAt < cooldownMs;
+          if (!quiet) lastAlertAt = now;
+          addEvent(`دخل شخص رقم ${best}`, p.zone === 'الكل' ? null : p.zone, true, quiet, 'alert');
+          if ($('autoDescribe').checked) {
+            safeDescribeScene().then(d => { if (d) addEvent(`وصف AI: ${d}`, null, false, true); });
+          }
+        } else {
+          const cur = tracks.get(best);
+          tracks.set(best, { ...cur, bbox: p.bbox, missed: 0, score: p.score, zone: p.zone });
+        }
+        seen.add(best);
+      });
+
+      tracks.forEach((t, id) => {
+        if (!seen.has(id)) {
+          t.missed++;
+          if (t.missed > 25) {
+            tracks.delete(id);
+            addEvent(t.isOwner ? 'خرج عرفان' : `خرج شخص رقم ${id}`, null, false, true);
+          }
+        }
+      });
+
+      let ownerVisible = false, strangerCount = 0;
+      tracks.forEach((t, id) => {
+        if (t.isOwner) ownerVisible = true; else strangerCount++;
+        const [x, y, w, h] = t.bbox;
+        const color = t.isOwner ? '#58a6ff' : '#3fb950';
+        ctx.strokeStyle = color; ctx.lineWidth = Math.max(3, canvas.width / 220);
+        ctx.strokeRect(x, y, w, h);
+        ctx.fillStyle = color; ctx.font = `bold ${Math.max(16, Math.round(canvas.width / 32))}px sans-serif`;
+        ctx.fillText(`${t.isOwner ? 'عرفان' : 'شخص ' + id} ${Math.round(t.score * 100)}%`, x, Math.max(22, y - 6));
+      });
+
+      const count = tracks.size;
+      $('nowCount').textContent = count;
+      if (count > maxPeople) { maxPeople = count; $('maxCount').textContent = maxPeople; }
+      $('motionPct').textContent = motionPercent() + '%';
+      checkOwnerOnTracks();
+
+      if (strangerCount > 0) {
+        $('hud').textContent = `تحذير: ${strangerCount} غير معروف`;
+        $('status').textContent = ownerVisible
+          ? `أنت موجود ومعك ${strangerCount} شخص آخر أمام الكاميرا`
+          : `فيه ${strangerCount} شخص أمام الكاميرا الآن`;
+      } else if (ownerVisible) {
+        $('hud').textContent = 'عرفان موجود';
+        $('status').textContent = 'ده أنت يا عرفان، المراقبة شغالة بهدوء';
+      } else {
+        $('hud').textContent = inSchedule() ? 'مفيش حد' : 'خارج الجدول';
+        $('status').textContent = `المراقبة شغالة، شايفة: ${seenLabels.join(' | ') || 'لا شيء'}`;
+      }
+
+      frames++;
+      if (Date.now() - fpsAt >= 1000) { $('fps').textContent = frames; frames = 0; fpsAt = Date.now(); }
+    } finally {
+      loopBusy = false;
+      if (running) {
+        const wait = Math.max(0, 60 - (performance.now() - t0));
+        loopTimer = setTimeout(() => requestAnimationFrame(loop), wait);
+      }
+    }
+  }
+
+  // --- الرسم على الشاشة ---
+  function pos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+  }
+  canvas.addEventListener('pointerdown', e => { if (drawMode) drawStart = pos(e); });
+  canvas.addEventListener('pointerup', e => {
+    if (!drawMode || !drawStart) return;
+    const p = pos(e);
+    const rect = {
+      x: Math.min(drawStart.x, p.x), y: Math.min(drawStart.y, p.y),
+      w: Math.abs(p.x - drawStart.x), h: Math.abs(p.y - drawStart.y),
+      name: $('zoneName').value
     };
-    ringRec.start(1000);
-  }catch(e){}
-}
-function clipFromRing(div){
-  setTimeout(()=>{
-    const parts=ringChunks.filter(c=>Date.now()-c.t<11000).map(c=>c.d);
-    if(!parts.length)return;
-    const v=document.createElement('video');
-    v.src=URL.createObjectURL(new Blob(parts,{type:'video/webm'}));
-    v.controls=true;v.muted=true;div.prepend(v);
-  },5000);
-}
-function speak(t){if(voiceOn){const u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';speechSynthesis.speak(u);}}
-function beep(){
-  if(!soundOn)return;
-  const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();
-  o.frequency.value=880;o.connect(g);g.connect(a.destination);
-  g.gain.setValueAtTime(.2,a.currentTime);
-  g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.4);
-  o.start();o.stop(a.currentTime+.4);
-}
-function snapshot(){
-  const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;
-  const x=c.getContext('2d');if(nightOn)x.filter='brightness(1.8) contrast(1.2)';
-  x.drawImage(video,0,0);return c.toDataURL('image/jpeg',.65);
-}
-function addEvent(text,zoneName,withClip,quiet){
-  const time=new Date().toLocaleTimeString('ar-EG');
-  const div=document.createElement('div');div.className='ev';
-  div.innerHTML=`<img src="${snapshot()}"><div><b>${text}</b> ${zoneName?`<span class="tag">${zoneName}</span>`:''}<br>${time}</div>`;
-  $('log').prepend(div);
-  if(withClip)clipFromRing(div);
-  if(!quiet){beep();
-    if(Notification.permission==='granted')new Notification('كاميرا عرفان',{body:text+' - '+time});}
-  speak(text);
-  try{
-    const old=JSON.parse(localStorage.getItem('camLog')||'[]');
-    old.unshift({text,time,day:new Date().toLocaleDateString('ar-EG')});
-    localStorage.setItem('camLog',JSON.stringify(old.slice(0,100)));
-  }catch(e){}
-}
-function motionPercent(){
-  mCtx.drawImage(video,0,0,mCan.width,mCan.height);
-  const cur=mCtx.getImageData(0,0,mCan.width,mCan.height).data;
-  if(!prevFrame){prevFrame=cur;return 0;}
-  let changed=0,total=0;
-  for(let i=0;i<cur.length;i+=16){
-    const d=Math.abs(cur[i]-prevFrame[i])+Math.abs(cur[i+1]-prevFrame[i+1])+Math.abs(cur[i+2]-prevFrame[i+2]);
-    if(d>60)changed++;total++;
-  }
-  prevFrame=cur;return Math.round(changed/total*100);
-}
-function inRect(cx,cy,r){return cx>=r.x*canvas.width&&cx<=(r.x+r.w)*canvas.width&&cy>=r.y*canvas.height&&cy<=(r.y+r.h)*canvas.height;}
-function zoneOf(bbox){
-  const cx=bbox[0]+bbox[2]/2,cy=bbox[1]+bbox[3]/2;
-  if(ignores.some(r=>inRect(cx,cy,r)))return null;
-  if(!zones.length)return 'الكل';
-  const z=zones.find(r=>inRect(cx,cy,r));
-  return z?z.name:null;
-}
-function iou(a,b){
-  const x1=Math.max(a[0],b[0]),y1=Math.max(a[1],b[1]);
-  const x2=Math.min(a[0]+a[2],b[0]+b[2]),y2=Math.min(a[1]+a[3],b[1]+b[3]);
-  if(x2<=x1||y2<=y1)return 0;
-  const i=(x2-x1)*(y2-y1);return i/(a[2]*a[3]+b[2]*b[3]-i);
-}
-async function loadFace(){
-  if(faceReady)return;
-  const b='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model/';
-  await faceapi.nets.tinyFaceDetector.loadFromUri(b);
-  await faceapi.nets.faceLandmark68TinyNet.loadFromUri(b);
-  await faceapi.nets.faceRecognitionNet.loadFromUri(b);
-  faceReady=true;
-}
-async function readFace(){
-  const d=await faceapi.detectSingleFace(video,new faceapi.TinyFaceDetectorOptions())
-    .withFaceLandmarks(true).withFaceDescriptor();
-  return d?d.descriptor:null;
-}
-async function checkFace(count){
-  if(!myFace||!count||Date.now()-lastFaceAt<2500)return;
-  lastFaceAt=Date.now();
-  try{
-    await loadFace();
-    const d=await readFace();
-    if(d){
-      let s=0;for(let i=0;i<d.length;i++){const x=d[i]-myFace[i];s+=x*x;}
-      if(Math.sqrt(s)<0.5){
-        if(!knownInside){knownInside=true;addEvent('ده انت يا عرفان، من غير تنبيه',null,false,true);}
-        return;
+    if (rect.w > 0.04 && rect.h > 0.04) {
+      if (drawMode === 'zone') {
+        zones.push(rect);
+        localStorage.setItem('zones', JSON.stringify(zones));
+        $('status').textContent = `اتعملت منطقة مراقبة: ${rect.name}`;
+      } else {
+        ignores.push(rect);
+        localStorage.setItem('ignores', JSON.stringify(ignores));
+        $('status').textContent = 'اتعملت منطقة تجاهل';
       }
+      renderZones();
     }
-    knownInside=false;
-  }catch(e){}
-}
-async function checkPose(){
-  if(Date.now()-lastPoseAt<80)return;
-  lastPoseAt=Date.now();
-  try{
-    if(!poseDetector)poseDetector=await poseDetection.createDetector(
-      poseDetection.SupportedModels.MoveNet,{modelType:poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING});
-    const poses=await poseDetector.estimatePoses(video);
-    if(poses.length&&poses[0].keypoints){
-      const pts=poses[0].keypoints.filter(k=>k.score>.15);
-      if(pts.length>=2){
-        const xs=pts.map(k=>k.x),ys=pts.map(k=>k.y);
-        const pad=40;
-        poseSeenAt=Date.now();poseBox={x:Math.max(0,Math.min(...xs)-pad),y:Math.max(0,Math.min(...ys)-pad),
-          w:Math.min(...xs)+pad<canvas.width?Math.max(...xs)-Math.min(...xs)+pad*2:canvas.width-Math.min(...xs)+pad,
-          h:Math.max(...ys)-Math.min(...ys)+pad*2,pts};
-        return;
-      }
+    drawMode = null; drawStart = null;
+    $('addZone').classList.remove('on'); $('addIgnore').classList.remove('on');
+  });
+
+  // --- الأزرار ---
+  $('addZone').onclick = e => { drawMode = 'zone'; e.target.classList.add('on'); $('addIgnore').classList.remove('on'); $('status').textContent = `اسحب حوالين ${$('zoneName').value}`; };
+  $('addIgnore').onclick = e => { drawMode = 'ignore'; e.target.classList.add('on'); $('addZone').classList.remove('on'); $('status').textContent = 'اسحب حوالين المنطقة اللي عايز تتجاهلها'; };
+  $('clearZones').onclick = () => {
+    zones = []; ignores = [];
+    localStorage.removeItem('zones'); localStorage.removeItem('ignores');
+    renderZones();
+    $('status').textContent = 'اتمسحت كل المناطق، المراقبة على الشاشة كلها';
+  };
+
+  $('start').onclick = async e => {
+    if (running) {
+      running = false;
+      clearTimeout(loopTimer);
+      if (ringRec && ringRec.state === 'recording') ringRec.stop();
+      if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
+      e.target.textContent = 'تشغيل المراقبة';
+      $('dot').classList.remove('live');
+      $('hud').textContent = 'متوقفة';
+      $('status').textContent = 'المراقبة متوقفة';
+      return;
     }
-    if(Date.now()-poseSeenAt>1500)poseBox=null;
-  }catch(e){if(Date.now()-poseSeenAt>1500)poseBox=null;}
-}
-function drawZones(){
-  zones.forEach(z=>{
-    ctx.strokeStyle='#f0b429';ctx.lineWidth=3;ctx.setLineDash([10,6]);
-    ctx.strokeRect(z.x*canvas.width,z.y*canvas.height,z.w*canvas.width,z.h*canvas.height);
-    ctx.setLineDash([]);ctx.fillStyle='#f0b429';ctx.font='24px sans-serif';
-    ctx.fillText(z.name,z.x*canvas.width+8,z.y*canvas.height+30);
-  });
-  ignores.forEach(z=>{
-    ctx.strokeStyle='#f85149';ctx.lineWidth=3;ctx.setLineDash([4,6]);
-    ctx.strokeRect(z.x*canvas.width,z.y*canvas.height,z.w*canvas.width,z.h*canvas.height);
-    ctx.setLineDash([]);ctx.fillStyle='#f85149';ctx.font='22px sans-serif';
-    ctx.fillText('تجاهل',z.x*canvas.width+8,z.y*canvas.height+28);
-  });
-}
-async function loop(){
-  if(!running)return;
-  const t0=performance.now();
-  const preds=await model.detect(video);
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  drawZones();
-  const conf=$('conf').value/100;
-  const people=[];
-  $('hud').dataset.debug=preds.map(p=>p.class+' '+Math.round(p.score*100)+'%').join(' | ')||'لا شيء';
-  preds.forEach(p=>{
-    if(p.score>=.3){
-      const[x,y,w,h]=p.bbox;
-      ctx.strokeStyle=p.class==='person'?'#3fb950':'#f0b429';
-      ctx.lineWidth=Math.max(3,canvas.width/200);
-      ctx.strokeRect(x,y,w,h);
-      ctx.fillStyle=ctx.strokeStyle;
-      ctx.font='bold '+Math.max(18,canvas.width/30)+'px sans-serif';
-      ctx.fillText(p.class+' '+Math.round(p.score*100)+'%',x,Math.max(24,y-6));
+    try {
+      $('status').textContent = 'جاري تشغيل الكاميرا وتحميل الذكاء الاصطناعي...';
+      if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+      await startCamera();
+      if (!model) { await tf.ready(); model = await cocoSsd.load({ base: 'mobilenet_v2' }); }
+      running = true;
+      e.target.textContent = 'إيقاف المراقبة';
+      $('dot').classList.add('live');
+      loop();
+    } catch (err) {
+      const msgs = {
+        NotAllowedError: 'المتصفح رفض إذن الكاميرا. اسمح بها من علامة القفل جنب الرابط.',
+        NotFoundError: 'مش لاقي كاميرا متصلة بالجهاز.',
+        NotReadableError: 'الكاميرا مشغولة في برنامج تاني.',
+        OverconstrainedError: 'الكاميرا مش قابلة الإعدادات دي، جرب تاني.'
+      };
+      $('status').textContent = msgs[err.name] || `حصلت مشكلة: ${err.message}`;
     }
-    if(p.class==='person'&&p.score>=conf){
-      const z=zoneOf(p.bbox);
-      if(z)people.push({...p,zone:z});
-    }else if(p.score>=.65){
-      const[x,y,w,h]=p.bbox;
-      ctx.strokeStyle='#58a6ff';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);
-      ctx.fillStyle='#58a6ff';ctx.font='20px sans-serif';ctx.fillText(p.class,x,y-5);
-    }
-  });
-  checkPose();
-  if(people.length===0&&poseBox){
-    people.push({bbox:[poseBox.x,poseBox.y,poseBox.w,poseBox.h],score:.9,zone:zoneOf([poseBox.x,poseBox.y,poseBox.w,poseBox.h])||'الكل',pose:true});
-  }
-  if(poseBox){
-    ctx.fillStyle='#00e5ff';
-    poseBox.pts.forEach(k=>{ctx.beginPath();ctx.arc(k.x,k.y,5,0,7);ctx.fill();});
-  }
-  const seen=new Set();
-  people.forEach(p=>{
-    let best=null,bestV=.25;
-    tracks.forEach((t,id)=>{const v=iou(t.bbox,p.bbox);if(v>bestV&&!seen.has(id)){bestV=v;best=id;}});
-    if(best===null){
-      best=nextId++;enterTotal++;$('enterCount').textContent=enterTotal;
-      const now=Date.now(),quiet=knownInside||now-lastAlertAt<=4000;
-      if(!quiet)lastAlertAt=now;
-      addEvent('دخل شخص رقم '+best,p.zone==='الكل'?null:p.zone,true,quiet);
-      describeScene().then(d=>{if(d)addEvent('وصف: '+d,null,false,true);});
-    }
-    seen.add(best);
-    tracks.set(best,{bbox:p.bbox,missed:0,score:p.score,zone:p.zone});
-  });
-  tracks.forEach((t,id)=>{
-    if(!seen.has(id)){t.missed++;
-      if(t.missed>25){tracks.delete(id);addEvent('شخص رقم '+id+' خرج',null,false,true);}}
-  });
-  tracks.forEach((t,id)=>{
-    const[x,y,w,h]=t.bbox;
-    ctx.strokeStyle=knownInside?'#58a6ff':'#3fb950';ctx.lineWidth=Math.max(3,canvas.width/220);ctx.strokeRect(x,y,w,h);
-    ctx.fillStyle=knownInside?'#58a6ff':'#3fb950';ctx.font='bold '+Math.max(20,canvas.width/28)+'px sans-serif';
-    ctx.fillText((knownInside?'عرفان ':'شخص '+id+' ')+Math.round(t.score*100)+'%',x,Math.max(28,y-8));
-  });
-  const count=tracks.size;
-  $('nowCount').textContent=count;
-  if(count>maxPeople){maxPeople=count;$('maxCount').textContent=maxPeople;}
-  $('motionPct').textContent=motionPercent()+'%';
-  checkFace(count);
-  $('hud').textContent=knownInside?'عرفان موجود':(count?count+' شخص قدام الكاميرا':'مفيش حد');
-  $('status').textContent=knownInside?'ده انت يا عرفان، المراقبة شغالة من غير تنبيه':
-    (count?'فيه '+count+' شخص قدام الكاميرا دلوقتي':'المراقبة شغالة، شايفة: '+($('hud').dataset.debug||'لا شيء'));
-  frames++;
-  if(Date.now()-fpsAt>=1000){$('fps').textContent=frames;frames=0;fpsAt=Date.now();}
-  const wait=Math.max(0,50-(performance.now()-t0));
-  setTimeout(()=>requestAnimationFrame(loop),wait);
-}
-function pos(e){
-  const r=canvas.getBoundingClientRect();
-  return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};
-}
-canvas.addEventListener('pointerdown',e=>{if(drawMode)drawStart=pos(e);});
-canvas.addEventListener('pointerup',e=>{
-  if(!drawMode||!drawStart)return;
-  const p=pos(e);
-  const rect={x:Math.min(drawStart.x,p.x),y:Math.min(drawStart.y,p.y),
-    w:Math.abs(p.x-drawStart.x),h:Math.abs(p.y-drawStart.y),name:$('zoneName').value};
-  if(rect.w>.04&&rect.h>.04){
-    if(drawMode==='zone'){zones.push(rect);localStorage.setItem('zones',JSON.stringify(zones));
-      $('status').textContent='اتعملت منطقة مراقبة: '+rect.name;}
-    else{ignores.push(rect);localStorage.setItem('ignores',JSON.stringify(ignores));
-      $('status').textContent='اتعملت منطقة تجاهل، الحركة فيها مش هتنبهك';}
-  }
-  drawMode=null;drawStart=null;
-  $('addZone').classList.remove('on');$('addIgnore').classList.remove('on');
-});
-$('addZone').onclick=e=>{drawMode='zone';e.target.classList.add('on');$('status').textContent='اسحب على الشاشة حوالين '+$('zoneName').value;};
-$('addIgnore').onclick=e=>{drawMode='ignore';e.target.classList.add('on');$('status').textContent='اسحب على الشاشة حوالين الحتة اللي عاوز تتجاهلها';};
-$('clearZones').onclick=()=>{zones=[];ignores=[];localStorage.removeItem('zones');localStorage.removeItem('ignores');$('status').textContent='اتمسحت كل المناطق، المراقبة على الشاشة كلها';};
-$('start').onclick=async e=>{
-  if(running){running=false;e.target.textContent='تشغيل المراقبة';$('dot').classList.remove('live');
-    $('hud').textContent='واقفة';$('status').textContent='المراقبة واقفة';return;}
-  try{
-    $('status').textContent='بشغل الكاميرا وبحمل الذكاء الاصطناعي...';
-    if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
-    await startCamera();
-    if(!model){await tf.ready();model=await cocoSsd.load({base:'mobilenet_v2'});}
-    running=true;e.target.textContent='إيقاف المراقبة';$('dot').classList.add('live');loop();
-  }catch(err){
-    const msgs={NotAllowedError:'المتصفح رفض إذن الكاميرا. اضغط علامة القفل جنب الرابط وخلي الكاميرا سماح، وحدث الصفحة',
-      NotFoundError:'مش لاقي كاميرا على الجهاز ده. اتأكد إن الكاميرا موجودة ومش مقفولة بزر أو غطا',
-      NotReadableError:'الكاميرا مشغولة في برنامج تاني. اقفل زوم أو تيمز أو تطبيق الكاميرا وحاول تاني',
-      OverconstrainedError:'الكاميرا مش قابلة الإعدادات دي، جرب تاني'};
-    $('status').textContent=msgs[err.name]||('حصلت مشكلة: '+err.message);
-  }
-};
-function tog(id,fn){$(id).onclick=e=>fn(e.target);}
-tog('sound',b=>{soundOn=!soundOn;b.textContent='الصوت: '+(soundOn?'شغال':'مقفول');b.classList.toggle('on',soundOn);});
-tog('voice',b=>{voiceOn=!voiceOn;b.textContent='النطق: '+(voiceOn?'شغال':'مقفول');b.classList.toggle('on',voiceOn);if(voiceOn)speak('النطق شغال');});
-tog('night',b=>{nightOn=!nightOn;video.style.filter=nightOn?'brightness(1.8) contrast(1.2)':'none';b.textContent='وضع الليل: '+(nightOn?'شغال':'مقفول');b.classList.toggle('on',nightOn);});
-tog('front',async b=>{useFront=!useFront;b.textContent='الكاميرا: '+(useFront?'أمامية':'خلفية');if(running)await startCamera();});
-$('learnFace').onclick=async()=>{
-  if(!running){$('status').textContent='شغل المراقبة الأول وقف قدام الكاميرا';return;}
-  $('status').textContent='بحمل نموذج الوشوش، خليك قدام الكاميرا...';
-  try{
-    await loadFace();
-    const d=await readFace();
-    if(!d){$('status').textContent='مش شايف وشك، قرب وخلي النور على وشك وحاول تاني';return;}
-    myFace=d;localStorage.setItem('myFace',JSON.stringify(Array.from(d)));
-    $('status').textContent='حفظت وشك يا عرفان، مش هنبهك لما انت اللي تدخل';speak('حفظت وشك يا عرفان');
-  }catch(e){$('status').textContent='مشكلة في تعلم الوش: '+e.message;}
-};
-$('forgetFace').onclick=()=>{myFace=null;knownInside=false;localStorage.removeItem('myFace');$('status').textContent='نسيت وشك';};
-$('exportBtn').onclick=()=>{
-  const data={log:JSON.parse(localStorage.getItem('camLog')||'[]'),zones,ignores,exportedAt:new Date().toISOString()};
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-  a.download='irfan-camera-backup.json';a.click();
-  $('status').textContent='اتنزلت نسخة من السجل والإعدادات';
-};
-$('importFile').onchange=e=>{
-  const f=e.target.files[0];if(!f)return;
-  f.text().then(t=>{
-    try{
-      const d=JSON.parse(t);
-      if(d.log)localStorage.setItem('camLog',JSON.stringify(d.log));
-      if(d.zones){zones=d.zones;localStorage.setItem('zones',JSON.stringify(zones));}
-      if(d.ignores){ignores=d.ignores;localStorage.setItem('ignores',JSON.stringify(ignores));}
-      $('status').textContent='اترجعت النسخة، حدث الصفحة عشان تشوف السجل';
-    }catch(err){$('status').textContent='الملف ده مش نسخة صحيحة';}
-  });
-};
-$('wipeBtn').onclick=()=>{
-  ['camLog','zones','ignores','myFace'].forEach(k=>localStorage.removeItem(k));
-  zones=[];ignores=[];myFace=null;$('log').innerHTML='';
-  $('status').textContent='اتمسحت كل البيانات المحلية';
-};
-$('notifyBtn').onclick=async()=>{
-  if(!('Notification' in window)){$('status').textContent='المتصفح ده مش بيدعم الإشعارات';return;}
-  const p=await Notification.requestPermission();
-  $('status').textContent=p==='granted'?'الإشعارات اتفعلت':'الإشعارات مرفوضة، فعلها من علامة القفل جنب الرابط';
-};
-try{$('apiKey').value=localStorage.getItem('geminiKey')||'';}catch(e){}
-$('saveKey').onclick=()=>{
-  localStorage.setItem('geminiKey',$('apiKey').value.trim());
-  $('status').textContent=$('apiKey').value.trim()?'اتحفظ المفتاح على جهازك، الكاميرا هتوصف كل حدث':'اتمسح المفتاح';
-};
-async function describeScene(){
-  const key=localStorage.getItem('geminiKey');
-  if(!key||!running)return null;
-  try{
-    const img=snapshot().split(',')[1];
-    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(key),{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({contents:[{parts:[
-        {text:'اوصف المشهد ده بالعربي المصري في جملة أو جملتين: مين موجود، بيعمل إيه، وفيه حاجة غريبة ولا لاه.'},
-        {inline_data:{mime_type:'image/jpeg',data:img}}]}]})});
-    const j=await r.json();
-    return j.candidates?.[0]?.content?.parts?.[0]?.text||null;
-  }catch(e){return null;}
-}
-$('describeBtn').onclick=async()=>{
-  if(!running){$('status').textContent='شغل المراقبة الأول';return;}
-  if(!localStorage.getItem('geminiKey')){$('status').textContent='حط مفتاح Gemini المجاني الأول واحفظه';return;}
-  $('status').textContent='بوصف المشهد...';
-  const d=await describeScene();
-  $('status').textContent=d||'معرفتش أوصف، اتأكد من المفتاح والنت';
-  if(d){addEvent('وصف المشهد: '+d,null,false,true);speak(d);}
-};
-$('clearLog').onclick=()=>{$('log').innerHTML='';localStorage.removeItem('camLog');};
-try{
-  JSON.parse(localStorage.getItem('camLog')||'[]').slice(0,20).forEach(ev=>{
-    const div=document.createElement('div');div.className='ev';
-    div.innerHTML=`<div><b>${ev.text}</b><br>${ev.day} - ${ev.time}</div>`;
-    $('log').appendChild(div);
-  });
-}catch(e){}
+  };
+
+  const tog = (id, fn) => { $(id).onclick = e => fn(e.target); };
+  tog('sound', b => { soundOn = !soundOn; b.textContent = 'الصوت: ' + (soundOn ? 'شغال' : 'مقفول'); b.classList.toggle('on', soundOn); });
+  tog('voice', b => { voiceOn = !voiceOn; b.textContent = 'النطق: ' + (voiceOn ? 'شغال' : 'مقفول'); b.classList.toggle('on', voiceOn); if (voiceOn) speak('النطق شغال'); });
+  tog('night', b => { nightOn = !nightOn; video.style.filter = nightOn ? 'brightness(1.8) contrast(1.2)' : 'none'; b.textContent = 'وضع الليل: ' + (nightOn ? 'شغال' : 'مقفول'); b.classList.toggle('on', nightOn); });
+  tog('poseToggle', b => { poseOn = !poseOn; if (!poseOn) poseBox = null; b.textContent = 'كشف الوضعية: ' + (poseOn ? 'شغال' : 'مقفول'); b.classList.toggle('on', poseOn); });
+  tog('front', async b => { useFront = !useFront; b.textContent = 'الكاميرا: ' + (useFront ? 'أمامية' : 'خلفية'); if (running) await startCamera(); });
+
+  $('learnFace').onclick = async () => {
+    if (!running) { $('status').textContent = 'شغّل المراقبة الأول وقف قدام الكاميرا'; return; }
+    $('status').textContent = 'جاري تحميل نموذج الوجوه... خليك ثابت قدام الكاميرا';
+    try {
+      await loadFace();
+      const d = await readFace();
+      if (!d) { $('status').textContent = 'مش شايف وشك، حسّن الإضاءة وحاول تاني'; return; }
+      myFace = d;
+      localStorage.setItem('myFace', JSON.stringify(Array.from(d)));
+      $('status').textContent = 'حفظت وشك يا عرفان';
+      speak('حفظت وشك يا عرفان');
+    } catch (e) { $('status').textContent = `مشكلة في تعلم الوجه: ${e.message}`; }
+  };
+  $('forgetFace').onclick = () => {
+    myFace = null;
+    tracks.forEach(t => t.isOwner = false);
+    localStorage.removeItem('myFace');
+    $('status').textContent = 'تم نسيان الوجه';
+  };
+
+  $('snapNow').onclick = () => {
+    if (!running) { $('status').textContent = 'شغّل المراقبة الأول'; return; }
+    addEvent('لقطة يدوية', 'يدوي', false, true);
+  };
+
+  $('notifyBtn').onclick = async () => {
+    if (!('Notification' in window)) { $('status').textContent = 'المتصفح لا يدعم الإشعارات'; return; }
+    const p = await Notification.requestPermission();
+    $('status').textContent = p === 'granted' ? 'الإشعارات اتفعلت' : 'الإشعارات مرفوضة';
+  };
+
+  $('saveKey').onclick = () => {
+    localStorage.setItem('geminiKey', $('apiKey').value.trim());
+    localStorage.setItem('geminiModel', $('modelName').value);
+    localStorage.setItem('autoDescribe', $('autoDescribe').checked ? '1' : '0');
+    $('status').textContent = 'اتحفظت إعدادات Gemini محليًا على جهازك';
+  };
+
+  $('describeBtn').onclick = async () => {
+    if (!running) { $('status').textContent = 'شغّل المراقبة الأول'; return; }
+    if (!localStorage.getItem('geminiKey')) { $('status').textContent = 'أضف مفتاح Gemini واحفظه الأول'; return; }
+    $('status').textContent = 'جاري وصف المشهد...';
+    const d = await describeScene();
+    $('status').textContent = d || 'تعذر الوصف، تأكد من المفتاح والاتصال';
+    if (d) { addEvent(`وصف المشهد: ${d}`, null, false, true); speak(d); }
+  };
+
+  $('exportBtn').onclick = () => {
+    const data = { log: safeJson('camLog', []), zones, ignores, exportedAt: new Date().toISOString() };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'irfan-camera-backup.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    $('status').textContent = 'اتنزلت نسخة من السجل والمناطق';
+  };
+
+  $('importFile').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then(t => {
+      try {
+        const d = JSON.parse(t);
+        if (Array.isArray(d.log)) localStorage.setItem('camLog', JSON.stringify(d.log));
+        if (Array.isArray(d.zones)) { zones = d.zones; localStorage.setItem('zones', JSON.stringify(zones)); }
+        if (Array.isArray(d.ignores)) { ignores = d.ignores; localStorage.setItem('ignores', JSON.stringify(ignores)); }
+        renderZones();
+        renderSavedLog();
+        $('status').textContent = 'اترجعت النسخة وتحدثت فورًا';
+      } catch { $('status').textContent = 'الملف مش نسخة صحيحة'; }
+    });
+  };
+
+  $('clearLog').onclick = () => {
+    while (blobUrls.length) URL.revokeObjectURL(blobUrls.pop());
+    $('log').innerHTML = '';
+    localStorage.removeItem('camLog');
+  };
+
+  $('wipeBtn').onclick = () => {
+    while (blobUrls.length) URL.revokeObjectURL(blobUrls.pop());
+    ['camLog', 'zones', 'ignores', 'myFace', 'geminiKey', 'geminiModel', 'autoDescribe', 'cooldown', 'schedOn', 'schedFrom', 'schedTo']
+      .forEach(k => localStorage.removeItem(k));
+    zones = []; ignores = []; myFace = null;
+    $('apiKey').value = '';
+    renderZones();
+    $('log').innerHTML = '';
+    $('status').textContent = 'اتمسحت كل البيانات المحلية';
+  };
+})();
 </script>
 </body>
 </html>
