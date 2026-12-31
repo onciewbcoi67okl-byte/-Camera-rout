@@ -1,161 +1,534 @@
+/* =========================================================
+   IRFAN SMART CAMERA 4.0 PRO — Security Dashboard Theme
+   ========================================================= */
 
-  :root {
-    --bg: #0a0e14;
-    --panel: #11161d;
-    --card: #0d1117;
-    --border: #21262d;
-    --text: #e6edf3;
-    --muted: #8b949e;
-    --blue: #1f6feb;
-    --green: #238636;
-    --red: #da3633;
-    --amber: #d29922;
+:root {
+  --bg: #070a0f;
+  --bg-glow: rgba(31, 111, 235, 0.08);
+  --panel: rgba(17, 22, 29, 0.92);
+  --card: #0d1117;
+  --card-hover: #131922;
+  --border: #21262d;
+  --border-strong: #30363d;
+
+  --text: #e6edf3;
+  --muted: #8b949e;
+
+  --blue: #1f6feb;
+  --blue-glow: rgba(31, 111, 235, 0.35);
+  --green: #238636;
+  --green-bright: #3fb950;
+  --red: #da3633;
+  --red-bright: #f85149;
+  --amber: #f0b429;
+  --accent: #58a6ff;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-lg: 0 16px 42px rgba(0, 0, 0, 0.55);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --transition: 0.18s ease;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: system-ui, 'Segoe UI', Tahoma, sans-serif;
+  background:
+    radial-gradient(circle at 50% 0%, var(--bg-glow), transparent 45%),
+    var(--bg);
+  color: var(--text);
+  margin: 0;
+  padding: 16px 14px 36px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* --- الهيدر والشريط العلوي --- */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 980px;
+  margin: 0 auto 6px;
+  padding: 10px 14px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(10px);
+  flex-wrap: wrap;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+}
+
+h1 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#date {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* مؤشر البث الحي */
+.dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--red-bright);
+  display: inline-block;
+  flex-shrink: 0;
+  transition: background var(--transition), box-shadow var(--transition);
+}
+
+.dot.live {
+  background: var(--green-bright);
+  box-shadow: 0 0 10px var(--green-bright);
+  animation: livePulse 1.6s infinite ease-in-out;
+}
+
+@keyframes livePulse {
+  0%, 100% {
+    box-shadow: 0 0 6px var(--green-bright), 0 0 0 0 rgba(63, 185, 80, 0.55);
   }
-  * { box-sizing: border-box; }
+  50% {
+    box-shadow: 0 0 14px var(--green-bright), 0 0 0 6px rgba(63, 185, 80, 0);
+  }
+}
+
+/* شريط الحالة */
+#status {
+  text-align: center;
+  font-size: 14px;
+  min-height: 24px;
+  margin: 10px auto;
+  padding: 8px 14px;
+  max-width: 980px;
+  color: #c9d1d9;
+  background: rgba(13, 17, 23, 0.85);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+/* --- شاشة الكاميرا والـ Canvas --- */
+#wrap {
+  position: relative;
+  max-width: 980px;
+  margin: 12px auto;
+  background: #000;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+}
+
+video {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+#draw {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+#hud,
+#clock {
+  position: absolute;
+  top: 12px;
+  background: rgba(7, 10, 15, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+#hud {
+  right: 12px;
+}
+
+#clock {
+  left: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- اللوحات والكروت --- */
+.panel {
+  max-width: 980px;
+  margin: 12px auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-sm);
+}
+
+/* الإحصائيات */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 10px;
+}
+
+.stat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 10px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  transition: border-color var(--transition), transform var(--transition);
+}
+
+.stat:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.stat b {
+  font-size: 24px;
+  font-weight: 700;
+  display: block;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 2px;
+}
+
+/* --- الصفوف والأزرار --- */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.row:last-child {
+  margin-bottom: 0;
+}
+
+button,
+.file-btn {
+  background: var(--blue);
+  color: #fff;
+  border: 1px solid transparent;
+  padding: 11px 16px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  flex: 1 1 140px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: filter var(--transition), transform var(--transition), background var(--transition), border-color var(--transition);
+}
+
+button:hover,
+.file-btn:hover {
+  filter: brightness(1.12);
+}
+
+button:active,
+.file-btn:active {
+  transform: scale(0.98);
+}
+
+button:focus-visible,
+.file-btn:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button.on {
+  background: var(--green);
+  border-color: rgba(63, 185, 80, 0.35);
+}
+
+button.off,
+.file-btn {
+  background: #21262d;
+  color: #c9d1d9;
+  border-color: var(--border-strong);
+}
+
+button.off:hover,
+.file-btn:hover {
+  background: #293038;
+  color: #fff;
+}
+
+button.danger {
+  background: var(--red);
+  border-color: rgba(248, 81, 73, 0.35);
+}
+
+button.sm {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+}
+
+#start {
+  flex: 1 1 100%;
+  font-size: 17px;
+  padding: 15px 18px;
+  box-shadow: 0 6px 20px var(--blue-glow);
+}
+
+/* --- الحقول والتسميات --- */
+label {
+  font-size: 13px;
+  color: #c9d1d9;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+input[type=range] {
+  vertical-align: middle;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+
+input[type=checkbox] {
+  accent-color: var(--blue);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+input[type=text],
+input[type=password],
+input[type=time],
+input[type=number],
+select {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 8px 11px;
+  font-size: 13px;
+  transition: border-color var(--transition);
+}
+
+input[type=text]:hover,
+input[type=password]:hover,
+input[type=time]:hover,
+input[type=number]:hover,
+select:hover {
+  border-color: #484f58;
+}
+
+/* --- شرائح المناطق (Chips) --- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.chip {
+  background: var(--card);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip.ignore {
+  border-color: rgba(248, 81, 73, 0.7);
+  color: #ff7b72;
+  background: rgba(218, 54, 51, 0.08);
+}
+
+.chip.zone {
+  border-color: rgba(240, 180, 41, 0.75);
+  color: var(--amber);
+  background: rgba(240, 180, 41, 0.08);
+}
+
+.chip button {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: unset;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  padding: 0 4px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.chip button:hover {
+  filter: brightness(1.3);
+}
+
+/* --- سجل الأحداث --- */
+#log {
+  max-height: 400px;
+  overflow-y: auto;
+  margin-top: 12px;
+  padding-left: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+#log::-webkit-scrollbar {
+  width: 7px;
+}
+
+#log::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+#log::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ev {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--border);
+  padding: 12px 8px;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition);
+}
+
+.ev:hover {
+  background: var(--card-hover);
+}
+
+.ev:last-child {
+  border-bottom: 0;
+}
+
+.ev-media {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.ev img,
+.ev video {
+  width: 136px;
+  border-radius: var(--radius-sm);
+  background: #000;
+  border: 1px solid var(--border);
+}
+
+.ev-body {
+  flex: 1;
+  min-width: 160px;
+}
+
+.ev-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.tag {
+  background: var(--blue);
+  color: #fff;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-right: 6px;
+  display: inline-block;
+}
+
+.tag.owner {
+  background: var(--green);
+}
+
+.tag.alert {
+  background: var(--red);
+}
+
+hr.sep,
+.sep {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 16px 0;
+}
+
+/* --- التجاوب مع الموبايل --- */
+@media (max-width: 600px) {
   body {
-    font-family: system-ui, 'Segoe UI', Tahoma, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    margin: 0;
-    padding: 14px;
-    line-height: 1.5;
+    padding: 10px 10px 28px;
   }
+
   header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    max-width: 960px;
-    margin: auto;
-    flex-wrap: wrap;
-    gap: 8px;
+    padding: 10px 12px;
   }
-  h1 { font-size: 20px; margin: 0; display: flex; align-items: center; gap: 8px; }
-  .dot { width: 11px; height: 11px; border-radius: 50%; background: #f85149; display: inline-block; }
-  .dot.live { background: #3fb950; box-shadow: 0 0 10px #3fb950; }
-  #status {
-    text-align: center;
-    font-size: 15px;
-    min-height: 24px;
-    margin: 8px auto;
-    max-width: 960px;
-    color: #c9d1d9;
+
+  h1 {
+    font-size: 17px;
   }
-  #wrap {
-    position: relative;
-    max-width: 960px;
-    margin: 10px auto;
-    background: #000;
-    border-radius: 16px;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    box-shadow: 0 12px 36px rgba(0,0,0,.5);
-  }
-  video { width: 100%; display: block; }
-  #draw { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-  #hud, #clock {
-    position: absolute;
-    top: 10px;
-    background: rgba(0,0,0,.62);
-    padding: 5px 12px;
-    border-radius: 999px;
+
+  button,
+  .file-btn {
+    flex: 1 1 44%;
+    padding: 10px 12px;
     font-size: 13px;
-    backdrop-filter: blur(6px);
   }
-  #hud { right: 10px; }
-  #clock { left: 10px; }
-  .panel {
-    max-width: 960px;
-    margin: 10px auto;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
+
+  #start {
+    font-size: 16px;
     padding: 14px;
   }
+
   .stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ev {
+    flex-direction: column;
     gap: 10px;
   }
-  .stat {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px;
-    text-align: center;
-  }
-  .stat b { font-size: 22px; display: block; color: #58a6ff; }
-  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
-  .row:last-child { margin-bottom: 0; }
-  button, .file-btn {
-    background: var(--blue);
-    color: #fff;
-    border: 0;
-    padding: 9px 14px;
-    border-radius: 10px;
-    font-size: 14px;
-    cursor: pointer;
-    transition: .15s;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  button:hover, .file-btn:hover { filter: brightness(1.12); }
-  button.on { background: var(--green); }
-  button.off, .file-btn { background: #21262d; color: #c9d1d9; }
-  button.danger { background: var(--red); }
-  button.sm { padding: 4px 9px; font-size: 12px; border-radius: 7px; }
-  label { font-size: 13px; color: #c9d1d9; display: inline-flex; align-items: center; gap: 6px; }
-  input[type=range] { vertical-align: middle; accent-color: var(--blue); }
-  input[type=text], input[type=password], input[type=time], input[type=number], select {
-    background: var(--card);
-    color: var(--text);
-    border: 1px solid #30363d;
-    border-radius: 8px;
-    padding: 7px 10px;
-    font-size: 13px;
-  }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .chip {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 4px 10px;
-    font-size: 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .chip.ignore { border-color: #f85149; color: #ff7b72; }
-  .chip.zone { border-color: #f0b429; color: #f0b429; }
-  .chip button { background: transparent; color: inherit; padding: 0 3px; font-size: 14px; }
-  #log { max-height: 380px; overflow: auto; margin-top: 10px; }
-  .ev {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    border-bottom: 1px solid var(--border);
-    padding: 10px 0;
-  }
-  .ev-media { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
-  .ev img, .ev video { width: 128px; border-radius: 8px; background: #000; }
-  .ev-body { flex: 1; min-width: 160px; }
-  .ev-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .tag {
-    background: var(--blue);
-    color: #fff;
-    border-radius: 999px;
-    padding: 1px 8px;
-    font-size: 11px;
-    margin-right: 4px;
-  }
-  .tag.owner { background: var(--green); }
-  .tag.alert { background: var(--red); }
-  hr.sep { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
 
-  /* تنظيم التصميم */
-  .panel{padding:16px}
-  .row{gap:10px;margin-bottom:12px}
-  button,.file-btn{padding:12px 16px;border-radius:12px;font-size:15px;flex:1 1 140px;justify-content:center}
-  #start{flex:1 1 100%;font-size:18px;padding:16px}
-  .sep{margin:16px 0}
-  @media(max-width:600px){button,.file-btn{flex:1 1 42%}}
+  .ev img,
+  .ev video {
+    width: 100%;
+    max-width: 280px;
+  }
+}
