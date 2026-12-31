@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>كاميرا عرفان الذكية</title>
+<title>IRFAN SMART CAMERA 3.0</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:system-ui,'Segoe UI',sans-serif;background:#0a0e14;color:#e6edf3;margin:0;padding:16px}
@@ -37,7 +37,7 @@ select{background:#21262d;color:#fff;border:1px solid #30363d;border-radius:8px;
 </head>
 <body>
 <header>
-  <h1><span class="dot" id="dot"></span>كاميرا عرفان الذكية</h1>
+  <h1><span class="dot" id="dot"></span>IRFAN SMART CAMERA 3.0</h1>
   <div id="date"></div>
 </header>
 <div id="status">اضغط تشغيل المراقبة واسمح للكاميرا</div>
@@ -81,6 +81,10 @@ select{background:#21262d;color:#fff;border:1px solid #30363d;border-radius:8px;
 <div class="panel">
   <b>سجل الأحداث</b>
   <button id="clearLog" class="off" style="float:left">مسح السجل</button>
+  <button id="exportBtn" class="off">تصدير السجل والإعدادات</button>
+  <label class="off" style="display:inline-block;background:#21262d;color:#c9d1d9;padding:11px 15px;border-radius:11px;cursor:pointer;margin:4px">استيراد نسخة<input type="file" id="importFile" accept=".json" style="display:none"></label>
+  <button id="wipeBtn" class="danger">حذف كل البيانات المحلية</button>
+  <button id="notifyBtn" class="off">تفعيل إشعارات المتصفح</button>
   <div id="log"></div>
 </div>
 
@@ -412,6 +416,35 @@ $('learnFace').onclick=async()=>{
   }catch(e){$('status').textContent='مشكلة في تعلم الوش: '+e.message;}
 };
 $('forgetFace').onclick=()=>{myFace=null;knownInside=false;localStorage.removeItem('myFace');$('status').textContent='نسيت وشك';};
+$('exportBtn').onclick=()=>{
+  const data={log:JSON.parse(localStorage.getItem('camLog')||'[]'),zones,ignores,exportedAt:new Date().toISOString()};
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download='irfan-camera-backup.json';a.click();
+  $('status').textContent='اتنزلت نسخة من السجل والإعدادات';
+};
+$('importFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{
+    try{
+      const d=JSON.parse(t);
+      if(d.log)localStorage.setItem('camLog',JSON.stringify(d.log));
+      if(d.zones){zones=d.zones;localStorage.setItem('zones',JSON.stringify(zones));}
+      if(d.ignores){ignores=d.ignores;localStorage.setItem('ignores',JSON.stringify(ignores));}
+      $('status').textContent='اترجعت النسخة، حدث الصفحة عشان تشوف السجل';
+    }catch(err){$('status').textContent='الملف ده مش نسخة صحيحة';}
+  });
+};
+$('wipeBtn').onclick=()=>{
+  ['camLog','zones','ignores','myFace'].forEach(k=>localStorage.removeItem(k));
+  zones=[];ignores=[];myFace=null;$('log').innerHTML='';
+  $('status').textContent='اتمسحت كل البيانات المحلية';
+};
+$('notifyBtn').onclick=async()=>{
+  if(!('Notification' in window)){$('status').textContent='المتصفح ده مش بيدعم الإشعارات';return;}
+  const p=await Notification.requestPermission();
+  $('status').textContent=p==='granted'?'الإشعارات اتفعلت':'الإشعارات مرفوضة، فعلها من علامة القفل جنب الرابط';
+};
 $('clearLog').onclick=()=>{$('log').innerHTML='';localStorage.removeItem('camLog');};
 try{
   JSON.parse(localStorage.getItem('camLog')||'[]').slice(0,20).forEach(ev=>{
