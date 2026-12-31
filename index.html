@@ -3,77 +3,167 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>كاميرا مراقبة خارقة</title>
+<title>كاميرا عرفان الذكية</title>
 <style>
-  body{font-family:system-ui,sans-serif;background:#0d1117;color:#eee;margin:0;padding:12px;text-align:center}
-  #wrap{position:relative;max-width:760px;margin:auto;background:#000;border-radius:14px;overflow:hidden}
-  video,canvas{width:100%;display:block}
-  #draw{position:absolute;inset:0}
-  button{background:#1f6feb;color:#fff;border:0;padding:11px 16px;border-radius:10px;font-size:15px;margin:5px;cursor:pointer}
-  button.on{background:#2ea043} button.off{background:#30363d}
-  #status{font-size:18px;margin:10px;min-height:26px}
-  #stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px}
-  .stat{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:8px 14px}
-  #log{text-align:right;max-width:760px;margin:12px auto;background:#161b22;border-radius:12px;padding:12px;max-height:320px;overflow:auto}
-  .ev{display:flex;gap:10px;align-items:center;border-bottom:1px solid #30363d;padding:7px 0}
-  .ev img,.ev video{width:110px;border-radius:8px}
-  label{font-size:14px}
-  input[type=range]{vertical-align:middle}
+*{box-sizing:border-box}
+body{font-family:system-ui,'Segoe UI',sans-serif;background:#0a0e14;color:#e6edf3;margin:0;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;max-width:900px;margin:auto;flex-wrap:wrap;gap:8px}
+h1{font-size:22px;margin:0}
+.dot{width:11px;height:11px;border-radius:50%;background:#f85149;display:inline-block;margin-left:6px}
+.dot.live{background:#3fb950;box-shadow:0 0 10px #3fb950}
+#wrap{position:relative;max-width:900px;margin:12px auto;background:#000;border-radius:18px;overflow:hidden;border:1px solid #21262d;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+video,canvas{width:100%;display:block}
+#draw{position:absolute;inset:0;touch-action:none}
+#hud{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:999px;font-size:14px;backdrop-filter:blur(6px)}
+#clock{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:999px;font-size:14px}
+.panel{max-width:900px;margin:10px auto;background:#11161d;border:1px solid #21262d;border-radius:16px;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:#0d1117;border:1px solid #21262d;border-radius:12px;padding:10px;text-align:center}
+.stat b{font-size:24px;display:block;color:#58a6ff}
+button{background:#1f6feb;color:#fff;border:0;padding:11px 15px;border-radius:11px;font-size:15px;margin:4px;cursor:pointer;transition:.15s}
+button:hover{filter:brightness(1.15)}
+button.on{background:#238636}button.off{background:#21262d;color:#c9d1d9}
+button.danger{background:#da3633}
+#status{text-align:center;font-size:17px;min-height:26px;margin:8px}
+#log{max-height:340px;overflow:auto}
+.ev{display:flex;gap:12px;align-items:center;border-bottom:1px solid #21262d;padding:8px 0}
+.ev img,.ev video{width:120px;border-radius:10px}
+.tag{background:#1f6feb;border-radius:999px;padding:2px 10px;font-size:12px}
+label{font-size:14px}
+input[type=range]{vertical-align:middle;accent-color:#1f6feb}
+select{background:#21262d;color:#fff;border:1px solid #30363d;border-radius:8px;padding:8px}
 </style>
 </head>
 <body>
-<h2>كاميرا مراقبة خارقة</h2>
-<div id="status">اضغط تشغيل واسمح للكاميرا</div>
+<header>
+  <h1><span class="dot" id="dot"></span>كاميرا عرفان الذكية</h1>
+  <div id="date"></div>
+</header>
+<div id="status">اضغط تشغيل المراقبة واسمح للكاميرا</div>
 <div id="wrap">
   <video id="cam" autoplay playsinline muted></video>
   <canvas id="draw"></canvas>
+  <div id="hud">واقفة</div>
+  <div id="clock"></div>
 </div>
-<div id="stats">
-  <div class="stat">الأشخاص دلوقتي: <b id="nowCount">0</b></div>
-  <div class="stat">أحداث الدخول: <b id="enterCount">0</b></div>
-  <div class="stat">أعلى عدد أشخاص: <b id="maxCount">0</b></div>
-  <div class="stat">الحركة: <b id="motionPct">0%</b></div>
+
+<div class="panel stats">
+  <div class="stat"><b id="nowCount">0</b>أشخاص دلوقتي</div>
+  <div class="stat"><b id="enterCount">0</b>مرات الدخول</div>
+  <div class="stat"><b id="maxCount">0</b>أعلى عدد</div>
+  <div class="stat"><b id="motionPct">0%</b>الحركة</div>
+  <div class="stat"><b id="fps">0</b>سرعة الكشف/ث</div>
 </div>
-<div>
+
+<div class="panel">
   <button id="start">تشغيل المراقبة</button>
   <button id="sound" class="off">الصوت: مقفول</button>
-  <button id="voice" class="off">النطق بالعربي: مقفول</button>
+  <button id="voice" class="off">النطق: مقفول</button>
   <button id="front" class="off">الكاميرا: خلفية</button>
-  <button id="zone" class="off">تحديد منطقة المراقبة</button>
+  <select id="camList" style="display:none"></select>
   <button id="night" class="off">وضع الليل: مقفول</button>
+  <button id="learnFace" class="off">علمني وشك</button>
+  <button id="forgetFace" class="off">انسَ وشي</button>
+  <br>
+  <label>منطقة جديدة:
+    <select id="zoneName">
+      <option>الباب</option><option>الشباك</option><option>المكتب</option><option>السرير</option><option>منطقة عامة</option>
+    </select>
+  </label>
+  <button id="addZone" class="off">ارسم منطقة مراقبة</button>
+  <button id="addIgnore" class="off">ارسم منطقة تجاهل</button>
+  <button id="clearZones" class="danger">امسح كل المناطق</button>
+  <br>
+  <label>حساسية كشف الشخص <input type="range" id="conf" min="30" max="85" value="50"> <span id="confVal">50%</span></label>
 </div>
-<div>
-  <label>حساسية كشف الشخص <input type="range" id="conf" min="30" max="85" value="55"> <span id="confVal">55%</span></label>
+
+<div class="panel">
+  <b>سجل الأحداث</b>
+  <button id="clearLog" class="off" style="float:left">مسح السجل</button>
+  <div id="log"></div>
 </div>
-<div id="log"><b>سجل الأحداث</b></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.min.js"></script>
 <script>
-const video=document.getElementById('cam'),canvas=document.getElementById('draw'),ctx=canvas.getContext('2d');
-const statusEl=document.getElementById('status'),logEl=document.getElementById('log');
+const $=id=>document.getElementById(id);
+const video=$('cam'),canvas=$('draw'),ctx=canvas.getContext('2d');
 let model=null,running=false,soundOn=false,voiceOn=false,useFront=false,nightOn=false;
 let tracks=new Map(),nextId=1,enterTotal=0,maxPeople=0,lastAlertAt=0;
-let zone=null,zoneStart=null,zoneMode=false;
-let prevFrame=null,motionCanvas=document.createElement('canvas'),motionCtx=motionCanvas.getContext('2d',{willReadFrequently:true});
-let recorder=null,recChunks=[],recordingUntil=0;
+let zones=[],ignores=[],drawMode=null,drawStart=null;
+try{zones=JSON.parse(localStorage.getItem('zones')||'[]');ignores=JSON.parse(localStorage.getItem('ignores')||'[]');}catch(e){}
+let prevFrame=null;const mCan=document.createElement('canvas'),mCtx=mCan.getContext('2d',{willReadFrequently:true});
+let myFace=null,faceReady=false,knownInside=false,lastFaceAt=0;
+try{const f=localStorage.getItem('myFace');if(f)myFace=new Float32Array(JSON.parse(f));}catch(e){}
+let ringChunks=[],ringRec=null,frames=0,fpsAt=Date.now();
 
-const confEl=document.getElementById('conf');
-confEl.oninput=()=>document.getElementById('confVal').textContent=confEl.value+'%';
+setInterval(()=>{
+  const n=new Date();
+  $('clock').textContent=n.toLocaleTimeString('ar-EG');
+  $('date').textContent=n.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+},500);
+$('conf').oninput=()=>$('confVal').textContent=$('conf').value+'%';
 
+let chosenCamId=null;
+async function listCameras(){
+  try{
+    const devs=await navigator.mediaDevices.enumerateDevices();
+    const cams=devs.filter(d=>d.kind==='videoinput');
+    const sel=$('camList');
+    if(cams.length>1){
+      sel.style.display='inline-block';sel.innerHTML='';
+      cams.forEach((c,i)=>{
+        const o=document.createElement('option');
+        o.value=c.deviceId;o.textContent=c.label||('كاميرا '+(i+1));
+        sel.appendChild(o);
+      });
+      sel.onchange=async()=>{chosenCamId=sel.value;if(running)await startCamera();};
+    }
+  }catch(e){}
+}
 async function startCamera(){
   if(video.srcObject)video.srcObject.getTracks().forEach(t=>t.stop());
-  video.srcObject=await navigator.mediaDevices.getUserMedia({
-    video:{facingMode:useFront?'user':'environment',width:{ideal:1280},height:{ideal:720}},audio:false});
+  const tries=chosenCamId
+    ?[{video:{deviceId:{exact:chosenCamId}},audio:false},{video:true,audio:false}]
+    :[{video:{facingMode:{ideal:useFront?'user':'environment'},width:{ideal:960},height:{ideal:540}},audio:false},
+      {video:{width:{ideal:960},height:{ideal:540}},audio:false},
+      {video:true,audio:false}];
+  let lastErr=null,stream=null;
+  for(const t of tries){
+    try{stream=await navigator.mediaDevices.getUserMedia(t);break;}
+    catch(e){lastErr=e;}
+  }
+  if(!stream)throw lastErr||new Error('مش لاقي كاميرا');
+  video.srcObject=stream;
+  listCameras();
   await video.play();
   canvas.width=video.videoWidth;canvas.height=video.videoHeight;
-  motionCanvas.width=160;motionCanvas.height=Math.round(160*video.videoHeight/video.videoWidth);
-  prevFrame=null;
+  mCan.width=128;mCan.height=Math.max(1,Math.round(128*video.videoHeight/video.videoWidth));
+  prevFrame=null;startRing();
 }
-function speak(text){
-  if(!voiceOn)return;
-  const u=new SpeechSynthesisUtterance(text);u.lang='ar-EG';speechSynthesis.speak(u);
+function startRing(){
+  try{
+    if(ringRec&&ringRec.state==='recording')ringRec.stop();
+    ringChunks=[];
+    ringRec=new MediaRecorder(video.srcObject,{mimeType:'video/webm',videoBitsPerSecond:800000});
+    ringRec.ondataavailable=e=>{
+      if(e.data.size){ringChunks.push({t:Date.now(),d:e.data});
+        ringChunks=ringChunks.filter(c=>Date.now()-c.t<12000);}
+    };
+    ringRec.start(1000);
+  }catch(e){}
 }
+function clipFromRing(div){
+  setTimeout(()=>{
+    const parts=ringChunks.filter(c=>Date.now()-c.t<11000).map(c=>c.d);
+    if(!parts.length)return;
+    const v=document.createElement('video');
+    v.src=URL.createObjectURL(new Blob(parts,{type:'video/webm'}));
+    v.controls=true;v.muted=true;div.prepend(v);
+  },5000);
+}
+function speak(t){if(voiceOn){const u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';speechSynthesis.speak(u);}}
 function beep(){
   if(!soundOn)return;
   const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();
@@ -84,39 +174,18 @@ function beep(){
 }
 function snapshot(){
   const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;
-  const x=c.getContext('2d');
-  if(nightOn)x.filter='brightness(1.8) contrast(1.2)';
-  x.drawImage(video,0,0);
-  return c.toDataURL('image/jpeg',.7);
+  const x=c.getContext('2d');if(nightOn)x.filter='brightness(1.8) contrast(1.2)';
+  x.drawImage(video,0,0);return c.toDataURL('image/jpeg',.65);
 }
-function startClip(div){
-  try{
-    if(recorder&&recorder.state==='recording'){recordingUntil=Date.now()+6000;return;}
-    recChunks=[];
-    recorder=new MediaRecorder(video.srcObject,{mimeType:'video/webm'});
-    recorder.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data);};
-    recorder.onstop=()=>{
-      const url=URL.createObjectURL(new Blob(recChunks,{type:'video/webm'}));
-      const v=document.createElement('video');v.src=url;v.controls=true;v.muted=true;
-      div.prepend(v);
-    };
-    recorder.start();recordingUntil=Date.now()+6000;
-    const check=setInterval(()=>{
-      if(Date.now()>recordingUntil){clearInterval(check);if(recorder.state==='recording')recorder.stop();}
-    },500);
-  }catch(e){}
-}
-function addEvent(text,withClip){
+function addEvent(text,zoneName,withClip,quiet){
   const time=new Date().toLocaleTimeString('ar-EG');
   const div=document.createElement('div');div.className='ev';
-  div.innerHTML=`<img src="${snapshot()}"><div><b>${text}</b><br>${time}</div>`;
-  logEl.prepend(div);
-  if(withClip)startClip(div);
-  beep();speak(text);
-  if(Notification.permission==='granted')new Notification('كاميرا المراقبة',{body:text+' - '+time});
-  saveLog(text,time);
-}
-function saveLog(text,time){
+  div.innerHTML=`<img src="${snapshot()}"><div><b>${text}</b> ${zoneName?`<span class="tag">${zoneName}</span>`:''}<br>${time}</div>`;
+  $('log').prepend(div);
+  if(withClip)clipFromRing(div);
+  if(!quiet){beep();
+    if(Notification.permission==='granted')new Notification('كاميرا عرفان',{body:text+' - '+time});}
+  speak(text);
   try{
     const old=JSON.parse(localStorage.getItem('camLog')||'[]');
     old.unshift({text,time,day:new Date().toLocaleDateString('ar-EG')});
@@ -124,130 +193,189 @@ function saveLog(text,time){
   }catch(e){}
 }
 function motionPercent(){
-  motionCtx.drawImage(video,0,0,motionCanvas.width,motionCanvas.height);
-  const cur=motionCtx.getImageData(0,0,motionCanvas.width,motionCanvas.height).data;
+  mCtx.drawImage(video,0,0,mCan.width,mCan.height);
+  const cur=mCtx.getImageData(0,0,mCan.width,mCan.height).data;
   if(!prevFrame){prevFrame=cur;return 0;}
   let changed=0,total=0;
   for(let i=0;i<cur.length;i+=16){
     const d=Math.abs(cur[i]-prevFrame[i])+Math.abs(cur[i+1]-prevFrame[i+1])+Math.abs(cur[i+2]-prevFrame[i+2]);
-    if(d>60)changed++;
-    total++;
+    if(d>60)changed++;total++;
   }
-  prevFrame=cur;
-  return Math.round(changed/total*100);
+  prevFrame=cur;return Math.round(changed/total*100);
 }
-function centerInZone(bbox){
-  if(!zone)return true;
+function inRect(cx,cy,r){return cx>=r.x*canvas.width&&cx<=(r.x+r.w)*canvas.width&&cy>=r.y*canvas.height&&cy<=(r.y+r.h)*canvas.height;}
+function zoneOf(bbox){
   const cx=bbox[0]+bbox[2]/2,cy=bbox[1]+bbox[3]/2;
-  return cx>=zone.x&&cx<=zone.x+zone.w&&cy>=zone.y&&cy<=zone.y+zone.h;
+  if(ignores.some(r=>inRect(cx,cy,r)))return null;
+  if(!zones.length)return 'الكل';
+  const z=zones.find(r=>inRect(cx,cy,r));
+  return z?z.name:null;
 }
 function iou(a,b){
   const x1=Math.max(a[0],b[0]),y1=Math.max(a[1],b[1]);
   const x2=Math.min(a[0]+a[2],b[0]+b[2]),y2=Math.min(a[1]+a[3],b[1]+b[3]);
   if(x2<=x1||y2<=y1)return 0;
-  const inter=(x2-x1)*(y2-y1);
-  return inter/(a[2]*a[3]+b[2]*b[3]-inter);
+  const i=(x2-x1)*(y2-y1);return i/(a[2]*a[3]+b[2]*b[3]-i);
+}
+async function loadFace(){
+  if(faceReady)return;
+  const b='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model/';
+  await faceapi.nets.tinyFaceDetector.loadFromUri(b);
+  await faceapi.nets.faceLandmark68TinyNet.loadFromUri(b);
+  await faceapi.nets.faceRecognitionNet.loadFromUri(b);
+  faceReady=true;
+}
+async function readFace(){
+  const d=await faceapi.detectSingleFace(video,new faceapi.TinyFaceDetectorOptions())
+    .withFaceLandmarks(true).withFaceDescriptor();
+  return d?d.descriptor:null;
+}
+async function checkFace(count){
+  if(!myFace||!count||Date.now()-lastFaceAt<2500)return;
+  lastFaceAt=Date.now();
+  try{
+    await loadFace();
+    const d=await readFace();
+    if(d){
+      let s=0;for(let i=0;i<d.length;i++){const x=d[i]-myFace[i];s+=x*x;}
+      if(Math.sqrt(s)<0.5){
+        if(!knownInside){knownInside=true;addEvent('ده انت يا عرفان، من غير تنبيه',null,false,true);}
+        return;
+      }
+    }
+    knownInside=false;
+  }catch(e){}
+}
+function drawZones(){
+  zones.forEach(z=>{
+    ctx.strokeStyle='#f0b429';ctx.lineWidth=3;ctx.setLineDash([10,6]);
+    ctx.strokeRect(z.x*canvas.width,z.y*canvas.height,z.w*canvas.width,z.h*canvas.height);
+    ctx.setLineDash([]);ctx.fillStyle='#f0b429';ctx.font='24px sans-serif';
+    ctx.fillText(z.name,z.x*canvas.width+8,z.y*canvas.height+30);
+  });
+  ignores.forEach(z=>{
+    ctx.strokeStyle='#f85149';ctx.lineWidth=3;ctx.setLineDash([4,6]);
+    ctx.strokeRect(z.x*canvas.width,z.y*canvas.height,z.w*canvas.width,z.h*canvas.height);
+    ctx.setLineDash([]);ctx.fillStyle='#f85149';ctx.font='22px sans-serif';
+    ctx.fillText('تجاهل',z.x*canvas.width+8,z.y*canvas.height+28);
+  });
 }
 async function loop(){
   if(!running)return;
-  const conf=confEl.value/100;
+  const t0=performance.now();
   const preds=await model.detect(video);
   ctx.clearRect(0,0,canvas.width,canvas.height);
-  if(zone){
-    ctx.strokeStyle='#f0b429';ctx.lineWidth=3;ctx.setLineDash([10,6]);
-    ctx.strokeRect(zone.x,zone.y,zone.w,zone.h);ctx.setLineDash([]);
-    ctx.fillStyle='#f0b429';ctx.font='24px sans-serif';
-    ctx.fillText('منطقة المراقبة',zone.x+8,zone.y+30);
-  }
-  const people=preds.filter(p=>p.class==='person'&&p.score>=conf&&centerInZone(p.bbox));
-  const others=preds.filter(p=>p.class!=='person'&&p.score>=.6);
-  others.forEach(p=>{
-    const[x,y,w,h]=p.bbox;
-    ctx.strokeStyle='#58a6ff';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);
-    ctx.fillStyle='#58a6ff';ctx.font='22px sans-serif';
-    ctx.fillText(p.class,x,y-6);
+  drawZones();
+  const conf=$('conf').value/100;
+  const people=[];
+  preds.forEach(p=>{
+    if(p.class==='person'&&p.score>=conf){
+      const z=zoneOf(p.bbox);
+      if(z)people.push({...p,zone:z});
+    }else if(p.score>=.65){
+      const[x,y,w,h]=p.bbox;
+      ctx.strokeStyle='#58a6ff';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);
+      ctx.fillStyle='#58a6ff';ctx.font='20px sans-serif';ctx.fillText(p.class,x,y-5);
+    }
   });
   const seen=new Set();
   people.forEach(p=>{
-    let bestId=null,bestIou=.25;
-    tracks.forEach((t,id)=>{
-      const v=iou(t.bbox,p.bbox);
-      if(v>bestIou&&!seen.has(id)){bestIou=v;bestId=id;}
-    });
-    if(bestId===null){
-      bestId=nextId++;
-      enterTotal++;
-      document.getElementById('enterCount').textContent=enterTotal;
-      const now=Date.now();
-      if(now-lastAlertAt>4000){lastAlertAt=now;addEvent('دخل شخص رقم '+bestId+' قدام الكاميرا',true);}
-      else addEvent('دخل شخص رقم '+bestId,false);
+    let best=null,bestV=.25;
+    tracks.forEach((t,id)=>{const v=iou(t.bbox,p.bbox);if(v>bestV&&!seen.has(id)){bestV=v;best=id;}});
+    if(best===null){
+      best=nextId++;enterTotal++;$('enterCount').textContent=enterTotal;
+      const now=Date.now(),quiet=knownInside||now-lastAlertAt<=4000;
+      if(!quiet)lastAlertAt=now;
+      addEvent('دخل شخص رقم '+best,p.zone==='الكل'?null:p.zone,true,quiet);
     }
-    seen.add(bestId);
-    tracks.set(bestId,{bbox:p.bbox,missed:0,score:p.score});
+    seen.add(best);
+    tracks.set(best,{bbox:p.bbox,missed:0,score:p.score,zone:p.zone});
   });
   tracks.forEach((t,id)=>{
-    if(!seen.has(id)){
-      t.missed++;
-      if(t.missed>20){tracks.delete(id);addEvent('شخص رقم '+id+' خرج من قدام الكاميرا',false);}
-    }
+    if(!seen.has(id)){t.missed++;
+      if(t.missed>25){tracks.delete(id);addEvent('شخص رقم '+id+' خرج',null,false,true);}}
   });
   tracks.forEach((t,id)=>{
     const[x,y,w,h]=t.bbox;
-    ctx.strokeStyle='#2ea043';ctx.lineWidth=4;ctx.strokeRect(x,y,w,h);
-    ctx.fillStyle='#2ea043';ctx.font='28px sans-serif';
-    ctx.fillText('شخص '+id+' - '+Math.round(t.score*100)+'%',x,Math.max(30,y-8));
+    ctx.strokeStyle=knownInside?'#58a6ff':'#3fb950';ctx.lineWidth=4;ctx.strokeRect(x,y,w,h);
+    ctx.fillStyle=knownInside?'#58a6ff':'#3fb950';ctx.font='26px sans-serif';
+    ctx.fillText((knownInside?'عرفان ':'شخص '+id+' ')+Math.round(t.score*100)+'%',x,Math.max(28,y-8));
   });
   const count=tracks.size;
-  document.getElementById('nowCount').textContent=count;
-  if(count>maxPeople){maxPeople=count;document.getElementById('maxCount').textContent=maxPeople;}
-  document.getElementById('motionPct').textContent=motionPercent()+'%';
-  statusEl.textContent=count>0?('فيه '+count+' شخص قدام الكاميرا دلوقتي'):'المراقبة شغالة، مفيش حد';
-  requestAnimationFrame(loop);
+  $('nowCount').textContent=count;
+  if(count>maxPeople){maxPeople=count;$('maxCount').textContent=maxPeople;}
+  $('motionPct').textContent=motionPercent()+'%';
+  checkFace(count);
+  $('hud').textContent=knownInside?'عرفان موجود':(count?count+' شخص قدام الكاميرا':'مفيش حد');
+  $('status').textContent=knownInside?'ده انت يا عرفان، المراقبة شغالة من غير تنبيه':
+    (count?'فيه '+count+' شخص قدام الكاميرا دلوقتي':'المراقبة شغالة، مفيش حد');
+  frames++;
+  if(Date.now()-fpsAt>=1000){$('fps').textContent=frames;frames=0;fpsAt=Date.now();}
+  const wait=Math.max(0,120-(performance.now()-t0));
+  setTimeout(()=>requestAnimationFrame(loop),wait);
 }
-canvas.addEventListener('pointerdown',e=>{
-  if(!zoneMode)return;
+function pos(e){
   const r=canvas.getBoundingClientRect();
-  zoneStart={x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};
-});
+  return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};
+}
+canvas.addEventListener('pointerdown',e=>{if(drawMode)drawStart=pos(e);});
 canvas.addEventListener('pointerup',e=>{
-  if(!zoneMode||!zoneStart)return;
-  const r=canvas.getBoundingClientRect();
-  const x2=(e.clientX-r.left)*canvas.width/r.width,y2=(e.clientY-r.top)*canvas.height/r.height;
-  zone={x:Math.min(zoneStart.x,x2),y:Math.min(zoneStart.y,y2),
-        w:Math.abs(x2-zoneStart.x),h:Math.abs(y2-zoneStart.y)};
-  if(zone.w<40||zone.h<40)zone=null;
-  zoneMode=false;zoneStart=null;
-  const b=document.getElementById('zone');
-  b.textContent=zone?'منطقة المراقبة محددة، اضغط للإلغاء':'تحديد منطقة المراقبة';
-  b.classList.toggle('on',!!zone);
+  if(!drawMode||!drawStart)return;
+  const p=pos(e);
+  const rect={x:Math.min(drawStart.x,p.x),y:Math.min(drawStart.y,p.y),
+    w:Math.abs(p.x-drawStart.x),h:Math.abs(p.y-drawStart.y),name:$('zoneName').value};
+  if(rect.w>.04&&rect.h>.04){
+    if(drawMode==='zone'){zones.push(rect);localStorage.setItem('zones',JSON.stringify(zones));
+      $('status').textContent='اتعملت منطقة مراقبة: '+rect.name;}
+    else{ignores.push(rect);localStorage.setItem('ignores',JSON.stringify(ignores));
+      $('status').textContent='اتعملت منطقة تجاهل، الحركة فيها مش هتنبهك';}
+  }
+  drawMode=null;drawStart=null;
+  $('addZone').classList.remove('on');$('addIgnore').classList.remove('on');
 });
-document.getElementById('zone').onclick=e=>{
-  if(zone&&!zoneMode){zone=null;e.target.textContent='تحديد منطقة المراقبة';e.target.classList.remove('on');return;}
-  zoneMode=true;statusEl.textContent='اسحب على الشاشة لتحديد منطقة المراقبة';
-};
-document.getElementById('start').onclick=async e=>{
-  if(running){running=false;e.target.textContent='تشغيل المراقبة';statusEl.textContent='المراقبة واقفة';return;}
+$('addZone').onclick=e=>{drawMode='zone';e.target.classList.add('on');$('status').textContent='اسحب على الشاشة حوالين '+$('zoneName').value;};
+$('addIgnore').onclick=e=>{drawMode='ignore';e.target.classList.add('on');$('status').textContent='اسحب على الشاشة حوالين الحتة اللي عاوز تتجاهلها';};
+$('clearZones').onclick=()=>{zones=[];ignores=[];localStorage.removeItem('zones');localStorage.removeItem('ignores');$('status').textContent='اتمسحت كل المناطق، المراقبة على الشاشة كلها';};
+$('start').onclick=async e=>{
+  if(running){running=false;e.target.textContent='تشغيل المراقبة';$('dot').classList.remove('live');
+    $('hud').textContent='واقفة';$('status').textContent='المراقبة واقفة';return;}
   try{
-    statusEl.textContent='بشغل الكاميرا وبحمل نموذج الذكاء الاصطناعي...';
+    $('status').textContent='بشغل الكاميرا وبحمل الذكاء الاصطناعي...';
     if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
     await startCamera();
-    if(!model)model=await cocoSsd.load({base:'mobilenet_v2'});
-    running=true;e.target.textContent='إيقاف المراقبة';loop();
+    if(!model){await tf.ready();model=await cocoSsd.load({base:'lite_mobilenet_v2'});}
+    running=true;e.target.textContent='إيقاف المراقبة';$('dot').classList.add('live');loop();
   }catch(err){
-    statusEl.textContent='حصلت مشكلة: '+err.message+' — اتأكد إنك سامح للكاميرا وإن الصفحة على HTTPS أو localhost';
+    const msgs={NotAllowedError:'المتصفح رفض إذن الكاميرا. اضغط علامة القفل جنب الرابط وخلي الكاميرا سماح، وحدث الصفحة',
+      NotFoundError:'مش لاقي كاميرا على الجهاز ده. اتأكد إن الكاميرا موجودة ومش مقفولة بزر أو غطا',
+      NotReadableError:'الكاميرا مشغولة في برنامج تاني. اقفل زوم أو تيمز أو تطبيق الكاميرا وحاول تاني',
+      OverconstrainedError:'الكاميرا مش قابلة الإعدادات دي، جرب تاني'};
+    $('status').textContent=msgs[err.name]||('حصلت مشكلة: '+err.message);
   }
 };
-function toggle(id,fn){document.getElementById(id).onclick=e=>fn(e.target);}
-toggle('sound',b=>{soundOn=!soundOn;b.textContent='الصوت: '+(soundOn?'شغال':'مقفول');b.classList.toggle('on',soundOn);});
-toggle('voice',b=>{voiceOn=!voiceOn;b.textContent='النطق بالعربي: '+(voiceOn?'شغال':'مقفول');b.classList.toggle('on',voiceOn);if(voiceOn)speak('النطق شغال');});
-toggle('night',b=>{nightOn=!nightOn;video.style.filter=nightOn?'brightness(1.8) contrast(1.2)':'none';b.textContent='وضع الليل: '+(nightOn?'شغال':'مقفول');b.classList.toggle('on',nightOn);});
-toggle('front',async b=>{useFront=!useFront;b.textContent='الكاميرا: '+(useFront?'أمامية':'خلفية');if(running)await startCamera();});
+function tog(id,fn){$(id).onclick=e=>fn(e.target);}
+tog('sound',b=>{soundOn=!soundOn;b.textContent='الصوت: '+(soundOn?'شغال':'مقفول');b.classList.toggle('on',soundOn);});
+tog('voice',b=>{voiceOn=!voiceOn;b.textContent='النطق: '+(voiceOn?'شغال':'مقفول');b.classList.toggle('on',voiceOn);if(voiceOn)speak('النطق شغال');});
+tog('night',b=>{nightOn=!nightOn;video.style.filter=nightOn?'brightness(1.8) contrast(1.2)':'none';b.textContent='وضع الليل: '+(nightOn?'شغال':'مقفول');b.classList.toggle('on',nightOn);});
+tog('front',async b=>{useFront=!useFront;b.textContent='الكاميرا: '+(useFront?'أمامية':'خلفية');if(running)await startCamera();});
+$('learnFace').onclick=async()=>{
+  if(!running){$('status').textContent='شغل المراقبة الأول وقف قدام الكاميرا';return;}
+  $('status').textContent='بحمل نموذج الوشوش، خليك قدام الكاميرا...';
+  try{
+    await loadFace();
+    const d=await readFace();
+    if(!d){$('status').textContent='مش شايف وشك، قرب وخلي النور على وشك وحاول تاني';return;}
+    myFace=d;localStorage.setItem('myFace',JSON.stringify(Array.from(d)));
+    $('status').textContent='حفظت وشك يا عرفان، مش هنبهك لما انت اللي تدخل';speak('حفظت وشك يا عرفان');
+  }catch(e){$('status').textContent='مشكلة في تعلم الوش: '+e.message;}
+};
+$('forgetFace').onclick=()=>{myFace=null;knownInside=false;localStorage.removeItem('myFace');$('status').textContent='نسيت وشك';};
+$('clearLog').onclick=()=>{$('log').innerHTML='';localStorage.removeItem('camLog');};
 try{
-  const old=JSON.parse(localStorage.getItem('camLog')||'[]');
-  old.slice(0,20).forEach(ev=>{
+  JSON.parse(localStorage.getItem('camLog')||'[]').slice(0,20).forEach(ev=>{
     const div=document.createElement('div');div.className='ev';
     div.innerHTML=`<div><b>${ev.text}</b><br>${ev.day} - ${ev.time}</div>`;
-    logEl.appendChild(div);
+    $('log').appendChild(div);
   });
 }catch(e){}
 </script>
