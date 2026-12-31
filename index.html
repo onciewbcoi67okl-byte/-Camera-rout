@@ -85,6 +85,11 @@ select{background:#21262d;color:#fff;border:1px solid #30363d;border-radius:8px;
   <label class="off" style="display:inline-block;background:#21262d;color:#c9d1d9;padding:11px 15px;border-radius:11px;cursor:pointer;margin:4px">استيراد نسخة<input type="file" id="importFile" accept=".json" style="display:none"></label>
   <button id="wipeBtn" class="danger">حذف كل البيانات المحلية</button>
   <button id="notifyBtn" class="off">تفعيل إشعارات المتصفح</button>
+  <div style="margin-top:10px">
+    <input id="apiKey" type="password" placeholder="مفتاح Gemini المجاني (اختياري، لوصف المشهد)" style="width:min(420px,90%);padding:11px;border-radius:11px;border:1px solid #30363d;background:#0d1117;color:#fff">
+    <button id="saveKey" class="off">حفظ المفتاح</button>
+    <button id="describeBtn" class="off">اوصف المشهد دلوقتي</button>
+  </div>
   <div id="log"></div>
 </div>
 
@@ -133,8 +138,8 @@ async function startCamera(){
   if(video.srcObject)video.srcObject.getTracks().forEach(t=>t.stop());
   const tries=chosenCamId
     ?[{video:{deviceId:{exact:chosenCamId}},audio:false},{video:true,audio:false}]
-    :[{video:{facingMode:{ideal:useFront?'user':'environment'},width:{ideal:960},height:{ideal:540}},audio:false},
-      {video:{width:{ideal:960},height:{ideal:540}},audio:false},
+    :[{video:{facingMode:{ideal:useFront?'user':'environment'},width:{ideal:640},height:{ideal:480}},audio:false},
+      {video:{width:{ideal:640},height:{ideal:480}},audio:false},
       {video:true,audio:false}];
   let lastErr=null,stream=null;
   for(const t of tries){
@@ -333,6 +338,7 @@ async function loop(){
       const now=Date.now(),quiet=knownInside||now-lastAlertAt<=4000;
       if(!quiet)lastAlertAt=now;
       addEvent('دخل شخص رقم '+best,p.zone==='الكل'?null:p.zone,true,quiet);
+      describeScene().then(d=>{if(d)addEvent('وصف: '+d,null,false,true);});
     }
     seen.add(best);
     tracks.set(best,{bbox:p.bbox,missed:0,score:p.score,zone:p.zone});
@@ -444,6 +450,33 @@ $('notifyBtn').onclick=async()=>{
   if(!('Notification' in window)){$('status').textContent='المتصفح ده مش بيدعم الإشعارات';return;}
   const p=await Notification.requestPermission();
   $('status').textContent=p==='granted'?'الإشعارات اتفعلت':'الإشعارات مرفوضة، فعلها من علامة القفل جنب الرابط';
+};
+try{$('apiKey').value=localStorage.getItem('geminiKey')||'';}catch(e){}
+$('saveKey').onclick=()=>{
+  localStorage.setItem('geminiKey',$('apiKey').value.trim());
+  $('status').textContent=$('apiKey').value.trim()?'اتحفظ المفتاح على جهازك، الكاميرا هتوصف كل حدث':'اتمسح المفتاح';
+};
+async function describeScene(){
+  const key=localStorage.getItem('geminiKey');
+  if(!key||!running)return null;
+  try{
+    const img=snapshot().split(',')[1];
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(key),{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[
+        {text:'اوصف المشهد ده بالعربي المصري في جملة أو جملتين: مين موجود، بيعمل إيه، وفيه حاجة غريبة ولا لاه.'},
+        {inline_data:{mime_type:'image/jpeg',data:img}}]}]})});
+    const j=await r.json();
+    return j.candidates?.[0]?.content?.parts?.[0]?.text||null;
+  }catch(e){return null;}
+}
+$('describeBtn').onclick=async()=>{
+  if(!running){$('status').textContent='شغل المراقبة الأول';return;}
+  if(!localStorage.getItem('geminiKey')){$('status').textContent='حط مفتاح Gemini المجاني الأول واحفظه';return;}
+  $('status').textContent='بوصف المشهد...';
+  const d=await describeScene();
+  $('status').textContent=d||'معرفتش أوصف، اتأكد من المفتاح والنت';
+  if(d){addEvent('وصف المشهد: '+d,null,false,true);speak(d);}
 };
 $('clearLog').onclick=()=>{$('log').innerHTML='';localStorage.removeItem('camLog');};
 try{
