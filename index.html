@@ -99,7 +99,7 @@ let prevFrame=null;const mCan=document.createElement('canvas'),mCtx=mCan.getCont
 let myFace=null,faceReady=false,knownInside=false,lastFaceAt=0;
 try{const f=localStorage.getItem('myFace');if(f)myFace=new Float32Array(JSON.parse(f));}catch(e){}
 let ringChunks=[],ringRec=null,frames=0,fpsAt=Date.now();
-let poseDetector=null,lastPoseAt=0,poseBox=null;
+let poseDetector=null,lastPoseAt=0,poseBox=null,poseSeenAt=0;
 
 setInterval(()=>{
   const n=new Date();
@@ -250,25 +250,25 @@ async function checkFace(count){
   }catch(e){}
 }
 async function checkPose(){
-  if(Date.now()-lastPoseAt<300)return;
+  if(Date.now()-lastPoseAt<80)return;
   lastPoseAt=Date.now();
   try{
     if(!poseDetector)poseDetector=await poseDetection.createDetector(
       poseDetection.SupportedModels.MoveNet,{modelType:poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING});
     const poses=await poseDetector.estimatePoses(video);
     if(poses.length&&poses[0].keypoints){
-      const pts=poses[0].keypoints.filter(k=>k.score>.25);
-      if(pts.length>=3){
+      const pts=poses[0].keypoints.filter(k=>k.score>.15);
+      if(pts.length>=2){
         const xs=pts.map(k=>k.x),ys=pts.map(k=>k.y);
         const pad=40;
-        poseBox={x:Math.max(0,Math.min(...xs)-pad),y:Math.max(0,Math.min(...ys)-pad),
+        poseSeenAt=Date.now();poseBox={x:Math.max(0,Math.min(...xs)-pad),y:Math.max(0,Math.min(...ys)-pad),
           w:Math.min(...xs)+pad<canvas.width?Math.max(...xs)-Math.min(...xs)+pad*2:canvas.width-Math.min(...xs)+pad,
           h:Math.max(...ys)-Math.min(...ys)+pad*2,pts};
         return;
       }
     }
-    poseBox=null;
-  }catch(e){poseBox=null;}
+    if(Date.now()-poseSeenAt>1500)poseBox=null;
+  }catch(e){if(Date.now()-poseSeenAt>1500)poseBox=null;}
 }
 function drawZones(){
   zones.forEach(z=>{
@@ -353,7 +353,7 @@ async function loop(){
     (count?'فيه '+count+' شخص قدام الكاميرا دلوقتي':'المراقبة شغالة، شايفة: '+($('hud').dataset.debug||'لا شيء'));
   frames++;
   if(Date.now()-fpsAt>=1000){$('fps').textContent=frames;frames=0;fpsAt=Date.now();}
-  const wait=Math.max(0,120-(performance.now()-t0));
+  const wait=Math.max(0,50-(performance.now()-t0));
   setTimeout(()=>requestAnimationFrame(loop),wait);
 }
 function pos(e){
