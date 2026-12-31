@@ -269,7 +269,17 @@ async function loop(){
   drawZones();
   const conf=$('conf').value/100;
   const people=[];
+  $('hud').dataset.debug=preds.map(p=>p.class+' '+Math.round(p.score*100)+'%').join(' | ')||'لا شيء';
   preds.forEach(p=>{
+    if(p.score>=.3){
+      const[x,y,w,h]=p.bbox;
+      ctx.strokeStyle=p.class==='person'?'#3fb950':'#f0b429';
+      ctx.lineWidth=Math.max(3,canvas.width/200);
+      ctx.strokeRect(x,y,w,h);
+      ctx.fillStyle=ctx.strokeStyle;
+      ctx.font='bold '+Math.max(18,canvas.width/30)+'px sans-serif';
+      ctx.fillText(p.class+' '+Math.round(p.score*100)+'%',x,Math.max(24,y-6));
+    }
     if(p.class==='person'&&p.score>=conf){
       const z=zoneOf(p.bbox);
       if(z)people.push({...p,zone:z});
@@ -309,7 +319,7 @@ async function loop(){
   checkFace(count);
   $('hud').textContent=knownInside?'عرفان موجود':(count?count+' شخص قدام الكاميرا':'مفيش حد');
   $('status').textContent=knownInside?'ده انت يا عرفان، المراقبة شغالة من غير تنبيه':
-    (count?'فيه '+count+' شخص قدام الكاميرا دلوقتي':'المراقبة شغالة، مفيش حد');
+    (count?'فيه '+count+' شخص قدام الكاميرا دلوقتي':'المراقبة شغالة، شايفة: '+($('hud').dataset.debug||'لا شيء'));
   frames++;
   if(Date.now()-fpsAt>=1000){$('fps').textContent=frames;frames=0;fpsAt=Date.now();}
   const wait=Math.max(0,120-(performance.now()-t0));
