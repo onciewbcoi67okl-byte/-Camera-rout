@@ -3,20 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IRFAN SMART CAMERA 4.0 PRO</title>
+<title>IRFAN SMART CAMERA 7.0 ULTRA-VISUAL</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header>
-  <h1><span class="dot" id="dot"></span>IRFAN SMART CAMERA 4.0 PRO</h1>
-  <div id="date" style="font-size:13px;color:var(--muted)"></div>
+  <h1><span class="dot" id="dot"></span>IRFAN SMART CAMERA 7.0 ULTRA-VISUAL</h1>
+  <div id="date"></div>
 </header>
 
-<div id="status">اضغط «تشغيل المراقبة» واسمح للمتصفح بالوصول للكاميرا</div>
+<div id="status">اضغط «تشغيل المراقبة» واسمح للكاميرا (معالجة بصرية محلية 100%)</div>
 
 <div id="wrap">
   <video id="cam" autoplay playsinline muted></video>
+  <canvas id="heat" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0.65;display:none"></canvas>
   <canvas id="draw"></canvas>
   <div id="hud">متوقفة</div>
   <div id="clock"></div>
@@ -25,21 +26,23 @@
 <div class="panel stats">
   <div class="stat"><b id="nowCount">0</b>أشخاص الآن</div>
   <div class="stat"><b id="enterCount">0</b>مرات الدخول</div>
-  <div class="stat"><b id="maxCount">0</b>أعلى عدد</div>
+  <div class="stat"><b id="crossCount">0</b>عبور الخط</div>
   <div class="stat"><b id="motionPct">0%</b>الحركة</div>
   <div class="stat"><b id="fps">0</b>لقطة/ثانية</div>
+  <div class="stat"><b id="tensors">0</b>Tensors</div>
 </div>
 
 <div class="panel">
   <div class="row">
     <button id="start">تشغيل المراقبة</button>
-    <button id="sound" class="off">الصوت: مقفول</button>
-    <button id="voice" class="off">النطق: مقفول</button>
     <button id="front" class="off">الكاميرا: خلفية</button>
     <select id="camList" style="display:none"></select>
     <button id="night" class="off">وضع الليل: مقفول</button>
-    <button id="poseToggle" class="on">كشف الوضعية: شغال</button>
-    <button id="learnFace" class="off">علّمني وشي</button>
+    <button id="heatToggle" class="off">خريطة الحرارة: مقفول</button>
+    <button id="objWatchToggle" class="on">أجسام متروكة/مفقودة: شغال</button>
+    <button id="poseToggle" class="on">الوضعية والسقوط: ذكي</button>
+    <button id="privacyBlur" class="off">تمويه المجهول: مقفول</button>
+    <button id="learnFace" class="off">علّمني وشي (3 لقطات)</button>
     <button id="forgetFace" class="off">انسَ وشي</button>
   </div>
 
@@ -55,49 +58,47 @@
         <option>منطقة عامة</option>
       </select>
     </label>
+    <label><input type="checkbox" id="zoneClip" checked> فيديو</label>
     <button id="addZone" class="off">ارسم منطقة مراقبة</button>
     <button id="addIgnore" class="off">ارسم منطقة تجاهل</button>
-    <button id="clearZones" class="danger">امسح كل المناطق</button>
+    <button id="addTripwire" class="off">ارسم خط عبور</button>
+    <button id="clearZones" class="danger">امسح كل المناطق والخطوط</button>
   </div>
   <div id="zoneList" class="chips"></div>
 
   <hr class="sep">
 
-  <div class="row" style="gap:16px">
-    <label>حساسية الكشف <input type="range" id="conf" min="30" max="85" value="40"> <span id="confVal">40%</span></label>
-    <label>تهدئة التنبيه (ثانية) <input type="number" id="cooldown" min="2" max="120" value="6" style="width:70px"></label>
-    <label><input type="checkbox" id="schedOn"> تفعيل بالجدول الزمني</label>
+  <div class="row">
+    <label>حساسية الكشف <input type="range" id="conf" min="30" max="85" value="42"> <span id="confVal">42%</span></label>
+    <label>تطابق الوجه <input type="range" id="faceThresh" min="35" max="70" value="52"> <span id="faceThreshVal">0.52</span></label>
+    <label>بقاء مشبوه (ث) <input type="number" id="loiterSec" min="5" max="120" value="20" style="width:70px"></label>
+    <label>ثبات جسم (ث) <input type="number" id="objHoldSec" min="8" max="120" value="25" style="width:70px"></label>
+    <label>تهدئة (ث) <input type="number" id="cooldown" min="2" max="120" value="6" style="width:68px"></label>
+    <label>معايرة (ث) <input type="number" id="warmupSec" min="0" max="10" value="3" style="width:64px"></label>
+    <label><input type="checkbox" id="schedOn"> جدول زمني</label>
     <label>من <input type="time" id="schedFrom" value="22:00"></label>
     <label>إلى <input type="time" id="schedTo" value="07:00"></label>
   </div>
 </div>
 
 <div class="panel">
-  <div class="row" style="justify-content:space-between">
-    <b>سجل الأحداث</b>
-    <div class="row" style="margin:0">
-      <button id="snapNow" class="off">التقط صورة</button>
-      <button id="notifyBtn" class="off">تفعيل الإشعارات</button>
-      <button id="exportBtn" class="off">تصدير نسخة</button>
-      <label class="file-btn">استيراد نسخة<input type="file" id="importFile" accept=".json" style="display:none"></label>
-      <button id="clearLog" class="off">مسح السجل</button>
-      <button id="wipeBtn" class="danger">حذف كل البيانات</button>
-    </div>
-  </div>
-
-  <hr class="sep">
-
   <div class="row">
-    <input id="apiKey" type="password" placeholder="مفتاح Gemini (اختياري، يُحفظ محليًا على جهازك فقط)" style="flex:1;min-width:220px">
-    <select id="modelName">
-      <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-      <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+    <b>سجل الأحداث المحلي (SHA-256 Chain)</b>
+    <select id="logFilter">
+      <option value="all">كل الأحداث</option>
+      <option value="alert">تنبيهات</option>
+      <option value="owner">معروف</option>
+      <option value="fall">سقوط</option>
+      <option value="object">أجسام</option>
     </select>
-    <label><input type="checkbox" id="autoDescribe"> وصف تلقائي (كل 20ث)</label>
-    <button id="saveKey" class="off">حفظ الإعدادات</button>
-    <button id="describeBtn" class="off">اوصف المشهد الآن</button>
+    <button id="verifyChain" class="off">فحص سلامة السجل</button>
+    <button id="snapNow" class="off">التقط صورة</button>
+    <button id="notifyBtn" class="off">تفعيل الإشعارات</button>
+    <button id="exportBtn" class="off">تصدير نسخة</button>
+    <label class="file-btn">استيراد نسخة<input type="file" id="importFile" accept=".json" style="display:none"></label>
+    <button id="clearLog" class="off">مسح السجل</button>
+    <button id="wipeBtn" class="danger">حذف كل البيانات</button>
   </div>
-
   <div id="log"></div>
 </div>
 
@@ -109,40 +110,144 @@
 (() => {
   const $ = id => document.getElementById(id);
   const video = $('cam'), canvas = $('draw'), ctx = canvas.getContext('2d');
+  const heatCanvas = $('heat'), heatCtx = heatCanvas.getContext('2d');
+
+  // --- قاعدة بيانات IndexedDB مع سلسلة SHA-256 ---
+  const DB_NAME = 'IrfanCamVisualDB', DB_VER = 1, STORE = 'events';
+  let db = null, lastChainHash = 'GENESIS';
+
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      if (db) return resolve(db);
+      const req = indexedDB.open(DB_NAME, DB_VER);
+      req.onupgradeneeded = () => {
+        const d = req.result;
+        if (!d.objectStoreNames.contains(STORE)) {
+          const st = d.createObjectStore(STORE, { keyPath: 'id', autoIncrement: true });
+          st.createIndex('ts', 'ts');
+        }
+      };
+      req.onsuccess = () => { db = req.result; resolve(db); };
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function sha256Hex(str) {
+    const buf = new TextEncoder().encode(str);
+    const dig = await crypto.subtle.digest('SHA-256', buf);
+    return [...new Uint8Array(dig)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function computeEventHash(rec) {
+    const payload = `${rec.prevHash}|${rec.ts}|${rec.text}|${rec.zone || ''}|${rec.badge || ''}`;
+    return sha256Hex(payload);
+  }
+
+  async function dbGetLatestHash() {
+    const d = await openDB();
+    return new Promise(resolve => {
+      const tx = d.transaction(STORE, 'readonly');
+      const curReq = tx.objectStore(STORE).index('ts').openCursor(null, 'prev');
+      curReq.onsuccess = e => {
+        const c = e.target.result;
+        resolve(c && c.value && c.value.hash ? c.value.hash : 'GENESIS');
+      };
+      curReq.onerror = () => resolve('GENESIS');
+    });
+  }
+
+  async function dbAddEvent(rec) {
+    const d = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = d.transaction(STORE, 'readwrite');
+      const r = tx.objectStore(STORE).add(rec);
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+  }
+
+  async function dbUpdateClip(id, clipBlob) {
+    const d = await openDB();
+    const tx = d.transaction(STORE, 'readwrite');
+    const st = tx.objectStore(STORE);
+    const req = st.get(id);
+    req.onsuccess = () => { const cur = req.result; if (cur) { cur.clip = clipBlob; st.put(cur); } };
+  }
+
+  async function dbListAsc(limit = 300) {
+    const d = await openDB();
+    return new Promise(resolve => {
+      const tx = d.transaction(STORE, 'readonly');
+      const out = [];
+      tx.objectStore(STORE).index('ts').openCursor(null, 'next').onsuccess = e => {
+        const c = e.target.result;
+        if (c && out.length < limit) { out.push(c.value); c.continue(); }
+        else resolve(out);
+      };
+    });
+  }
+
+  async function dbClearEvents() {
+    const d = await openDB();
+    return new Promise(resolve => {
+      const tx = d.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).clear();
+      tx.oncomplete = () => { lastChainHash = 'GENESIS'; resolve(); };
+    });
+  }
 
   // --- الحالة ---
-  let model = null, running = false, loopBusy = false, loopTimer = null;
-  let soundOn = false, voiceOn = false, useFront = false, nightOn = false, poseOn = true;
+  let model = null, running = false, loopBusy = false, loopTimer = null, pausedByTab = false;
+  let startedAt = 0, lastMotion = 0, lastFrameAt = 0, watchdogTimer = null;
+  let useFront = false, nightOn = false, heatOn = false, objWatchOn = true, poseOn = true, privacyBlur = false;
   let chosenCamId = null;
-  let tracks = new Map(), nextId = 1, enterTotal = 0, maxPeople = 0, lastAlertAt = 0;
-  let zones = [], ignores = [], drawMode = null, drawStart = null;
+  let tracks = new Map(), nextId = 1, enterTotal = 0, crossTotal = 0, maxPeople = 0, lastAlertAt = 0, lastFallAt = 0;
+  let zones = [], ignores = [], tripwires = [];
+  let drawMode = null, drawStart = null;
   let myFace = null, faceReady = false, faceBusy = false, lastFaceAt = 0;
-  let poseDetector = null, poseBusy = false, lastPoseAt = 0, poseBox = null, poseSeenAt = 0;
+  let poseDetector = null, poseBusy = false, lastPoseAt = 0, poseBox = null, poseSeenAt = 0, fallDetected = false;
   let prevFrame = null;
   const mCan = document.createElement('canvas'), mCtx = mCan.getContext('2d', { willReadFrequently: true });
-  let ringChunks = [], ringRec = null, frames = 0, fpsAt = Date.now();
-  let audioCtx = null;
-  let lastDescribeAt = 0, describing = false;
-  const blobUrls = [];
+  const detCan = document.createElement('canvas'), detCtx = detCan.getContext('2d');
+  const faceCan = document.createElement('canvas'), faceCtx = faceCan.getContext('2d');
+  const colorCan = document.createElement('canvas'), colorCtx = colorCan.getContext('2d', { willReadFrequently: true });
+  colorCan.width = 16; colorCan.height = 16;
 
-  // تحميل البيانات المحفوظة
+  // كشف الأجسام المتروكة أو المفقودة
+  let watchItems = new Map(); // key -> { label, bbox, firstSeen, lastSeen, alertedAbandoned, missingAlerted }
+  let lastObjAlertAt = 0;
+
+  let ringChunks = [], ringRec = null, frames = 0, fpsAt = Date.now();
+  const activeUrls = new Set();
+
+  function trackUrl(url) { activeUrls.add(url); return url; }
+  function releaseAllUrls() { activeUrls.forEach(u => URL.revokeObjectURL(u)); activeUrls.clear(); }
+
   function safeJson(key, fallback) {
     try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; }
   }
-  zones = safeJson('zones', []);
-  ignores = safeJson('ignores', []);
+  function clamp01(v) { return Math.max(0, Math.min(1, Number(v) || 0)); }
+  function clampRect(r) {
+    const x = clamp01(r.x), y = clamp01(r.y);
+    const w = Math.max(0, Math.min(1 - x, Number(r.w) || 0));
+    const h = Math.max(0, Math.min(1 - y, Number(r.h) || 0));
+    return { x, y, w, h, name: String(r.name || 'منطقة عامة').slice(0, 32), clip: r.clip !== false };
+  }
+
+  zones = (safeJson('zones', []) || []).map(clampRect).filter(r => r.w > 0.02 && r.h > 0.02);
+  ignores = (safeJson('ignores', []) || []).map(clampRect).filter(r => r.w > 0.02 && r.h > 0.02);
+  tripwires = (safeJson('tripwires', []) || []).map(l => ({ x1: clamp01(l.x1), y1: clamp01(l.y1), x2: clamp01(l.x2), y2: clamp01(l.y2) }));
   const savedFace = safeJson('myFace', null);
   if (Array.isArray(savedFace) && savedFace.length) myFace = new Float32Array(savedFace);
 
-  $('apiKey').value = localStorage.getItem('geminiKey') || '';
-  $('modelName').value = localStorage.getItem('geminiModel') || 'gemini-2.0-flash';
-  $('autoDescribe').checked = localStorage.getItem('autoDescribe') === '1';
-  $('cooldown').value = localStorage.getItem('cooldown') || '6';
+  ['cooldown', 'warmupSec', 'loiterSec', 'objHoldSec', 'schedFrom', 'schedTo'].forEach(id => {
+    const v = localStorage.getItem(id);
+    if (v !== null) $(id).value = v;
+  });
   $('schedOn').checked = localStorage.getItem('schedOn') === '1';
-  $('schedFrom').value = localStorage.getItem('schedFrom') || '22:00';
-  $('schedTo').value = localStorage.getItem('schedTo') || '07:00';
+  $('faceThresh').value = localStorage.getItem('faceThresh') || '52';
+  $('faceThreshVal').textContent = (Number($('faceThresh').value) / 100).toFixed(2);
 
-  // الساعة والتاريخ
   setInterval(() => {
     const n = new Date();
     $('clock').textContent = n.toLocaleTimeString('ar-EG');
@@ -150,73 +255,53 @@
   }, 1000);
 
   $('conf').oninput = () => $('confVal').textContent = $('conf').value + '%';
-  $('cooldown').onchange = () => localStorage.setItem('cooldown', $('cooldown').value);
+  $('faceThresh').oninput = () => {
+    const v = (Number($('faceThresh').value) / 100).toFixed(2);
+    $('faceThreshVal').textContent = v;
+    localStorage.setItem('faceThresh', $('faceThresh').value);
+  };
+  ['cooldown', 'warmupSec', 'loiterSec', 'objHoldSec', 'schedFrom', 'schedTo'].forEach(id => {
+    $(id).onchange = () => localStorage.setItem(id, $(id).value);
+  });
   $('schedOn').onchange = () => localStorage.setItem('schedOn', $('schedOn').checked ? '1' : '0');
-  $('schedFrom').onchange = () => localStorage.setItem('schedFrom', $('schedFrom').value);
-  $('schedTo').onchange = () => localStorage.setItem('schedTo', $('schedTo').value);
+  $('logFilter').onchange = () => renderSavedLog();
 
+  function inWarmup() { return running && (Date.now() - startedAt) < (Number($('warmupSec').value) || 0) * 1000; }
   function inSchedule() {
     if (!$('schedOn').checked) return true;
-    const now = new Date();
-    const cur = now.getHours() * 60 + now.getMinutes();
+    const now = new Date(), cur = now.getHours() * 60 + now.getMinutes();
     const [fh, fm] = $('schedFrom').value.split(':').map(Number);
     const [th, tm] = $('schedTo').value.split(':').map(Number);
     const start = fh * 60 + fm, end = th * 60 + tm;
     return start <= end ? (cur >= start && cur <= end) : (cur >= start || cur <= end);
   }
 
-  // --- إدارة المناطق ---
+  // --- إدارة المناطق والخطوط ---
   function renderZones() {
-    const box = $('zoneList');
-    box.innerHTML = '';
+    const box = $('zoneList'); box.innerHTML = '';
     zones.forEach((z, idx) => {
-      const chip = document.createElement('span');
-      chip.className = 'chip zone';
-      const txt = document.createElement('span');
-      txt.textContent = `مراقبة: ${z.name}`;
-      const del = document.createElement('button');
-      del.textContent = '×';
-      del.title = 'حذف المنطقة';
+      const chip = document.createElement('span'); chip.className = 'chip zone';
+      const txt = document.createElement('span'); txt.textContent = z.name;
+      const del = document.createElement('button'); del.textContent = '×';
       del.onclick = () => { zones.splice(idx, 1); localStorage.setItem('zones', JSON.stringify(zones)); renderZones(); };
-      chip.append(txt, del);
-      box.appendChild(chip);
+      chip.append(txt, del); box.appendChild(chip);
     });
     ignores.forEach((z, idx) => {
-      const chip = document.createElement('span');
-      chip.className = 'chip ignore';
-      const txt = document.createElement('span');
-      txt.textContent = `تجاهل ${idx + 1}`;
-      const del = document.createElement('button');
-      del.textContent = '×';
-      del.title = 'حذف منطقة التجاهل';
+      const chip = document.createElement('span'); chip.className = 'chip ignore';
+      const txt = document.createElement('span'); txt.textContent = `تجاهل ${idx + 1}`;
+      const del = document.createElement('button'); del.textContent = '×';
       del.onclick = () => { ignores.splice(idx, 1); localStorage.setItem('ignores', JSON.stringify(ignores)); renderZones(); };
-      chip.append(txt, del);
-      box.appendChild(chip);
+      chip.append(txt, del); box.appendChild(chip);
+    });
+    tripwires.forEach((_, idx) => {
+      const chip = document.createElement('span'); chip.className = 'chip';
+      const txt = document.createElement('span'); txt.textContent = `خط عبور ${idx + 1}`;
+      const del = document.createElement('button'); del.textContent = '×';
+      del.onclick = () => { tripwires.splice(idx, 1); localStorage.setItem('tripwires', JSON.stringify(tripwires)); renderZones(); };
+      chip.append(txt, del); box.appendChild(chip);
     });
   }
   renderZones();
-
-  // --- الصوت والنطق ---
-  function speak(t) {
-    if (!voiceOn || !('speechSynthesis' in window)) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t);
-    u.lang = 'ar-EG';
-    speechSynthesis.speak(u);
-  }
-  function beep() {
-    if (!soundOn) return;
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.frequency.value = 880;
-      o.connect(g); g.connect(audioCtx.destination);
-      g.gain.setValueAtTime(0.2, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
-      o.start(); o.stop(audioCtx.currentTime + 0.4);
-    } catch {}
-  }
 
   // --- الكاميرا والتسجيل الحلقي ---
   async function listCameras() {
@@ -224,12 +309,10 @@
       const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
       const sel = $('camList');
       if (cams.length > 1) {
-        sel.style.display = 'inline-block';
-        sel.innerHTML = '';
+        sel.style.display = 'inline-block'; sel.innerHTML = '';
         cams.forEach((c, i) => {
           const o = document.createElement('option');
-          o.value = c.deviceId;
-          o.textContent = c.label || `كاميرا ${i + 1}`;
+          o.value = c.deviceId; o.textContent = c.label || `كاميرا ${i + 1}`;
           if (c.deviceId === chosenCamId) o.selected = true;
           sel.appendChild(o);
         });
@@ -248,24 +331,32 @@
           { video: true, audio: false }
         ];
     let stream = null, lastErr = null;
-    for (const c of tries) {
-      try { stream = await navigator.mediaDevices.getUserMedia(c); break; }
-      catch (e) { lastErr = e; }
-    }
+    for (const c of tries) { try { stream = await navigator.mediaDevices.getUserMedia(c); break; } catch (e) { lastErr = e; } }
     if (!stream) throw lastErr || new Error('تعذر العثور على كاميرا');
-    video.srcObject = stream;
-    await new Promise(res => {
-      if (video.readyState >= 1) return res();
-      video.onloadedmetadata = () => res();
+    stream.getVideoTracks().forEach(trk => {
+      trk.onended = () => { if (running && !pausedByTab) startCamera().catch(() => {}); };
     });
+    video.srcObject = stream;
+    await new Promise(res => { if (video.readyState >= 1) return res(); video.onloadedmetadata = () => res(); });
     await video.play();
-    canvas.width = video.videoWidth || 640;
-    canvas.height = video.videoHeight || 480;
-    mCan.width = 128;
-    mCan.height = Math.max(1, Math.round(128 * canvas.height / canvas.width));
-    prevFrame = null;
-    listCameras();
-    startRing();
+    canvas.width = video.videoWidth || 640; canvas.height = video.videoHeight || 480;
+    heatCanvas.width = 160; heatCanvas.height = Math.max(1, Math.round(160 * canvas.height / canvas.width));
+    heatCtx.clearRect(0, 0, heatCanvas.width, heatCanvas.height);
+    detCan.width = 320; detCan.height = Math.max(1, Math.round(320 * canvas.height / canvas.width));
+    mCan.width = 128; mCan.height = Math.max(1, Math.round(128 * canvas.height / canvas.width));
+    prevFrame = null; lastFrameAt = Date.now();
+    listCameras(); startRing();
+  }
+
+  function startWatchdog() {
+    clearInterval(watchdogTimer);
+    watchdogTimer = setInterval(() => {
+      if (!running || pausedByTab) return;
+      if (Date.now() - lastFrameAt > 7000) {
+        $('status').textContent = 'اكتشاف تجمّد في البث — جاري إعادة تهيئة الكاميرا...';
+        startCamera().catch(() => {});
+      }
+    }, 3000);
   }
 
   function startRing() {
@@ -278,120 +369,147 @@
         if (e.data && e.data.size) {
           const now = Date.now();
           ringChunks.push({ t: now, d: e.data });
-          ringChunks = ringChunks.filter(c => now - c.t < 12000);
+          ringChunks = ringChunks.filter(c => now - c.t < 14000);
         }
       };
       ringRec.start(1000);
     } catch {}
   }
 
-  function clipFromRing(mediaWrap) {
-    setTimeout(() => {
-      const now = Date.now();
-      const parts = ringChunks.filter(c => now - c.t < 11000).map(c => c.d);
-      if (!parts.length) return;
-      const url = URL.createObjectURL(new Blob(parts, { type: 'video/webm' }));
-      blobUrls.push(url);
-      const v = document.createElement('video');
-      v.src = url; v.controls = true; v.muted = true;
-      mediaWrap.prepend(v);
-    }, 4500);
-  }
-
-  function snapshot() {
-    const c = document.createElement('canvas');
-    c.width = video.videoWidth || 640;
-    c.height = video.videoHeight || 480;
-    const x = c.getContext('2d');
-    if (nightOn) x.filter = 'brightness(1.8) contrast(1.2)';
-    x.drawImage(video, 0, 0, c.width, c.height);
-    return c.toDataURL('image/jpeg', 0.65);
-  }
-
-  // --- السجل الآمن بدون innerHTML ---
-  function renderSavedLog() {
-    $('log').innerHTML = '';
-    const items = safeJson('camLog', []).slice(0, 30);
-    items.forEach(ev => {
-      const row = document.createElement('div');
-      row.className = 'ev';
-      const body = document.createElement('div');
-      body.className = 'ev-body';
-      const title = document.createElement('b');
-      title.textContent = ev.text || '';
-      const meta = document.createElement('div');
-      meta.className = 'ev-meta';
-      meta.textContent = `${ev.day || ''} - ${ev.time || ''}`;
-      body.append(title, meta);
-      row.appendChild(body);
-      $('log').appendChild(row);
+  function snapshotBlob(boxesToBlur = []) {
+    return new Promise(resolve => {
+      const c = document.createElement('canvas');
+      c.width = video.videoWidth || 640; c.height = video.videoHeight || 480;
+      const x = c.getContext('2d');
+      if (nightOn) x.filter = 'brightness(1.8) contrast(1.2)';
+      x.drawImage(video, 0, 0, c.width, c.height);
+      if (privacyBlur && boxesToBlur.length) {
+        x.filter = 'blur(18px)';
+        boxesToBlur.forEach(([bx, by, bw, bh]) => {
+          const hh = Math.max(24, bh * 0.35);
+          x.drawImage(c, bx, by, bw, hh, bx, by, bw, hh);
+        });
+        x.filter = 'none';
+      }
+      c.toBlob(b => resolve(b), 'image/jpeg', 0.72);
     });
   }
-  renderSavedLog();
 
-  function addEvent(text, zoneName, withClip, quiet, badgeType = '') {
-    const now = new Date();
-    const time = now.toLocaleTimeString('ar-EG');
-    const day = now.toLocaleDateString('ar-EG');
-
-    const div = document.createElement('div');
-    div.className = 'ev';
-    const mediaWrap = document.createElement('div');
-    mediaWrap.className = 'ev-media';
-
-    const imgUrl = running ? snapshot() : null;
-    if (imgUrl) {
-      const img = document.createElement('img');
-      img.src = imgUrl;
+  // --- السجل + SHA-256 ---
+  function buildEventRow(rec) {
+    const div = document.createElement('div'); div.className = 'ev';
+    const mediaWrap = document.createElement('div'); mediaWrap.className = 'ev-media';
+    if (rec.photo instanceof Blob) {
+      const img = document.createElement('img'); img.src = trackUrl(URL.createObjectURL(rec.photo));
       mediaWrap.appendChild(img);
     }
-
-    const body = document.createElement('div');
-    body.className = 'ev-body';
-    const title = document.createElement('b');
-    title.textContent = text;
+    if (rec.clip instanceof Blob) {
+      const v = document.createElement('video'); v.src = trackUrl(URL.createObjectURL(rec.clip)); v.controls = true; v.muted = true;
+      mediaWrap.appendChild(v);
+    }
+    const body = document.createElement('div'); body.className = 'ev-body';
+    const title = document.createElement('b'); title.textContent = rec.text || '';
     body.appendChild(title);
-
-    if (zoneName) {
+    if (rec.zone) {
       const tag = document.createElement('span');
-      tag.className = 'tag' + (badgeType ? ' ' + badgeType : '');
-      tag.textContent = zoneName;
+      tag.className = 'tag' + (rec.badge ? ' ' + rec.badge : '');
+      tag.textContent = rec.zone;
       body.appendChild(tag);
     }
-
-    const meta = document.createElement('div');
-    meta.className = 'ev-meta';
-    meta.textContent = `${day} - ${time}`;
+    const meta = document.createElement('div'); meta.className = 'ev-meta';
+    const shortHash = rec.hash ? ` • SHA: ${rec.hash.slice(0, 10)}` : '';
+    meta.textContent = `${rec.day || ''} - ${rec.time || ''}${shortHash}`;
     body.appendChild(meta);
-
-    if (imgUrl) {
+    if (rec.photo instanceof Blob) {
       const dl = document.createElement('a');
-      dl.href = imgUrl;
-      dl.download = `irfan-cam-${Date.now()}.jpg`;
+      dl.href = trackUrl(URL.createObjectURL(rec.photo));
+      dl.download = `irfan-cam-${rec.ts || Date.now()}.jpg`;
       dl.textContent = 'تحميل الصورة';
       dl.style.cssText = 'font-size:12px;color:#58a6ff;margin-top:4px;display:inline-block';
       body.appendChild(dl);
     }
-
     div.append(mediaWrap, body);
-    $('log').prepend(div);
-
-    if (withClip && running) clipFromRing(mediaWrap);
-
-    if (!quiet && inSchedule()) {
-      beep();
-      if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification('كاميرا عرفان', { body: `${text} - ${time}` });
-      }
-      speak(text);
-    }
-
-    const old = safeJson('camLog', []);
-    old.unshift({ text, time, day });
-    try { localStorage.setItem('camLog', JSON.stringify(old.slice(0, 120))); } catch {}
+    return { div, mediaWrap };
   }
 
-  // --- الحركة والمناطق و IoU ---
+  async function renderSavedLog() {
+    releaseAllUrls(); $('log').innerHTML = '';
+    const filter = $('logFilter').value;
+    const asc = await dbListAsc(200);
+    lastChainHash = asc.length && asc[asc.length - 1].hash ? asc[asc.length - 1].hash : 'GENESIS';
+    asc.reverse().filter(r => filter === 'all' || r.badge === filter).slice(0, 40)
+      .forEach(rec => $('log').appendChild(buildEventRow(rec).div));
+  }
+  renderSavedLog();
+
+  async function addEvent(text, zoneName, opts = {}) {
+    const { withClip = false, quiet = false, badge = '' } = opts;
+    const now = new Date();
+    const strangers = [...tracks.values()].filter(t => !t.isOwner).map(t => t.bbox);
+    const rec = {
+      ts: Date.now(), day: now.toLocaleDateString('ar-EG'), time: now.toLocaleTimeString('ar-EG'),
+      text, zone: zoneName || null, badge,
+      prevHash: lastChainHash,
+      hash: '',
+      photo: running ? await snapshotBlob(strangers) : null, clip: null
+    };
+    rec.hash = await computeEventHash(rec);
+    lastChainHash = rec.hash;
+
+    let id = null;
+    try { id = await dbAddEvent(rec); } catch {}
+    const filter = $('logFilter').value;
+    const { div, mediaWrap } = buildEventRow(rec);
+    if (filter === 'all' || filter === badge) $('log').prepend(div);
+
+    if (withClip && running) {
+      setTimeout(() => {
+        const t = Date.now(), parts = ringChunks.filter(c => t - c.t < 12000).map(c => c.d);
+        if (!parts.length) return;
+        const clipBlob = new Blob(parts, { type: 'video/webm' });
+        const v = document.createElement('video'); v.src = trackUrl(URL.createObjectURL(clipBlob)); v.controls = true; v.muted = true;
+        mediaWrap.prepend(v);
+        if (id) dbUpdateClip(id, clipBlob).catch(() => {});
+      }, 4500);
+    }
+    if (!quiet && inSchedule() && 'Notification' in window && Notification.permission === 'granted') {
+      new Notification('كاميرا عرفان', { body: `${text} - ${rec.time}` });
+    }
+  }
+
+  // --- خريطة الحرارة + بصمة اللون ---
+  function updateHeatmap(people) {
+    if (!heatOn) return;
+    heatCtx.globalCompositeOperation = 'source-over';
+    heatCtx.fillStyle = 'rgba(0,0,0,0.03)';
+    heatCtx.fillRect(0, 0, heatCanvas.width, heatCanvas.height);
+    heatCtx.globalCompositeOperation = 'lighter';
+    const sx = heatCanvas.width / canvas.width, sy = heatCanvas.height / canvas.height;
+    people.forEach(p => {
+      const cx = (p.bbox[0] + p.bbox[2] / 2) * sx, cy = (p.bbox[1] + p.bbox[3] / 2) * sy;
+      const g = heatCtx.createRadialGradient(cx, cy, 2, cx, cy, 22);
+      g.addColorStop(0, 'rgba(255,90,30,0.45)');
+      g.addColorStop(1, 'rgba(255,90,30,0)');
+      heatCtx.fillStyle = g;
+      heatCtx.beginPath(); heatCtx.arc(cx, cy, 22, 0, Math.PI * 2); heatCtx.fill();
+    });
+  }
+
+  function extractColorSig(bbox) {
+    const [x, y, w, h] = bbox;
+    if (w < 12 || h < 12) return null;
+    colorCtx.drawImage(video, x, y, w, h, 0, 0, 16, 16);
+    const d = colorCtx.getImageData(0, 0, 16, 16).data;
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i+1]; b += d[i+2]; n++; }
+    return [r / n, g / n, b / n];
+  }
+  function colorDist(a, b) {
+    if (!a || !b) return 999;
+    return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  }
+
+  // --- الحركة والمناطق وخط العبور ---
   function motionPercent() {
     if (!mCan.width || !mCan.height) return 0;
     mCtx.drawImage(video, 0, 0, mCan.width, mCan.height);
@@ -404,19 +522,21 @@
       total++;
     }
     prevFrame = cur;
-    return total ? Math.round(changed / total * 100) : 0;
+    const pct = total ? Math.round(changed / total * 100) : 0;
+    if (pct >= 3) lastMotion = Date.now();
+    return pct;
   }
 
   function inRect(cx, cy, r) {
     return cx >= r.x * canvas.width && cx <= (r.x + r.w) * canvas.width &&
            cy >= r.y * canvas.height && cy <= (r.y + r.h) * canvas.height;
   }
-  function zoneOf(bbox) {
+  function zoneInfo(bbox) {
     const cx = bbox[0] + bbox[2] / 2, cy = bbox[1] + bbox[3] / 2;
     if (ignores.some(r => inRect(cx, cy, r))) return null;
-    if (!zones.length) return 'الكل';
+    if (!zones.length) return { name: 'الكل', clip: true };
     const z = zones.find(r => inRect(cx, cy, r));
-    return z ? z.name : null;
+    return z ? { name: z.name, clip: z.clip !== false } : null;
   }
   function iou(a, b) {
     const x1 = Math.max(a[0], b[0]), y1 = Math.max(a[1], b[1]);
@@ -424,6 +544,53 @@
     if (x2 <= x1 || y2 <= y1) return 0;
     const inter = (x2 - x1) * (y2 - y1);
     return inter / (a[2] * a[3] + b[2] * b[3] - inter);
+  }
+  function segmentsIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+    const ccw = (p1x, p1y, p2x, p2y, p3x, p3y) => (p3y - p1y) * (p2x - p1x) > (p2y - p1y) * (p3x - p1x);
+    return ccw(ax, ay, cx, cy, dx, dy) !== ccw(bx, by, cx, cy, dx, dy) &&
+           ccw(ax, ay, bx, by, cx, cy) !== ccw(ax, ay, bx, by, dx, dy);
+  }
+
+  // --- كشف الأجسام المتروكة أو المفقودة ---
+  function updateWatchedObjects(preds) {
+    if (!objWatchOn || inWarmup()) return;
+    const now = Date.now();
+    const holdMs = Math.max(8, Number($('objHoldSec').value) || 25) * 1000;
+    const objs = preds.filter(p => p.class !== 'person' && p.score >= 0.58 && zoneInfo(p.bbox));
+
+    const matchedKeys = new Set();
+    objs.forEach(o => {
+      let bestKey = null, bestV = 0.35;
+      watchItems.forEach((item, k) => {
+        if (item.label === o.class) {
+          const v = iou(item.bbox, o.bbox);
+          if (v > bestV) { bestV = v; bestKey = k; }
+        }
+      });
+      if (bestKey) {
+        const it = watchItems.get(bestKey);
+        it.bbox = o.bbox; it.lastSeen = now; it.missingAlerted = false;
+        matchedKeys.add(bestKey);
+        if (!it.alertedAbandoned && (now - it.firstSeen) >= holdMs && now - lastObjAlertAt > 15000) {
+          it.alertedAbandoned = true; lastObjAlertAt = now;
+          addEvent(`جسم ثابت/متروك: ${o.class}`, 'أجسام', { withClip: true, badge: 'object' });
+        }
+      } else {
+        const k = `${o.class}-${now}-${Math.random().toString(36).slice(2, 6)}`;
+        watchItems.set(k, { label: o.class, bbox: o.bbox, firstSeen: now, lastSeen: now, alertedAbandoned: false, missingAlerted: false });
+        matchedKeys.add(k);
+      }
+    });
+
+    watchItems.forEach((it, k) => {
+      if (!matchedKeys.has(k)) {
+        if (it.alertedAbandoned && !it.missingAlerted && (now - it.lastSeen) > 6000 && now - lastObjAlertAt > 15000) {
+          it.missingAlerted = true; lastObjAlertAt = now;
+          addEvent(`اختفاء جسم مراقَب: ${it.label}`, 'أجسام', { withClip: true, badge: 'object' });
+        }
+        if ((now - it.lastSeen) > 25000) watchItems.delete(k);
+      }
+    });
   }
 
   // --- الوجه والوضعية ---
@@ -435,73 +602,71 @@
     await faceapi.nets.faceRecognitionNet.loadFromUri(base);
     faceReady = true;
   }
-  async function readFace() {
-    const d = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
-      .withFaceLandmarks(true).withFaceDescriptor();
+  async function readFaceFromCanvas(src) {
+    const d = await faceapi.detectSingleFace(src, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks(true).withFaceDescriptor();
     return d ? d.descriptor : null;
   }
-
+  function averageDescriptors(list) {
+    const len = list[0].length, avg = new Float32Array(len);
+    for (const d of list) for (let i = 0; i < len; i++) avg[i] += d[i];
+    for (let i = 0; i < len; i++) avg[i] /= list.length;
+    return avg;
+  }
   async function checkOwnerOnTracks() {
     if (!myFace || !tracks.size || faceBusy || Date.now() - lastFaceAt < 2500) return;
-    faceBusy = true;
-    lastFaceAt = Date.now();
+    faceBusy = true; lastFaceAt = Date.now();
     try {
       await loadFace();
-      const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
-        .withFaceLandmarks(true).withFaceDescriptor();
+      const thresh = (Number($('faceThresh').value) || 52) / 100;
+      const t0 = tracks.values().next().value;
+      const [bx, by, bw, bh] = t0.bbox, pad = 24;
+      const sx = Math.max(0, bx - pad), sy = Math.max(0, by - pad);
+      const sw = Math.min(canvas.width - sx, bw + pad * 2), sh = Math.min(canvas.height - sy, bh + pad * 2);
+      faceCan.width = Math.max(64, sw); faceCan.height = Math.max(64, sh);
+      faceCtx.drawImage(video, sx, sy, sw, sh, 0, 0, faceCan.width, faceCan.height);
+      const det = await faceapi.detectSingleFace(faceCan, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks(true).withFaceDescriptor();
       if (det) {
         let s = 0;
-        for (let i = 0; i < det.descriptor.length; i++) {
-          const x = det.descriptor[i] - myFace[i]; s += x * x;
+        for (let i = 0; i < det.descriptor.length; i++) { const x = det.descriptor[i] - myFace[i]; s += x * x; }
+        if (Math.sqrt(s) < thresh && !t0.isOwner) {
+          t0.isOwner = true;
+          addEvent('تم التعرف عليك يا عرفان (بدون تنبيه)', 'معروف', { quiet: true, badge: 'owner' });
         }
-        const isMatch = Math.sqrt(s) < 0.5;
-        const box = det.detection.box;
-        const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
-        tracks.forEach(t => {
-          const [x, y, w, h] = t.bbox;
-          const inside = cx >= x && cx <= x + w && cy >= y && cy <= y + h;
-          if (inside && isMatch && !t.isOwner) {
-            t.isOwner = true;
-            addEvent('تم التعرف عليك يا عرفان (بدون تنبيه)', 'معروف', false, true, 'owner');
-          }
-        });
       }
     } catch {} finally { faceBusy = false; }
   }
 
   async function checkPose() {
-    if (!poseOn || poseBusy || Date.now() - lastPoseAt < 180) return;
-    poseBusy = true;
-    lastPoseAt = Date.now();
+    const activeMotion = (Date.now() - lastMotion) < 2500;
+    if (!poseOn || poseBusy || (!activeMotion && !tracks.size) || Date.now() - lastPoseAt < 220) return;
+    poseBusy = true; lastPoseAt = Date.now();
     try {
       if (!poseDetector) {
-        poseDetector = await poseDetection.createDetector(
-          poseDetection.SupportedModels.MoveNet,
-          { modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING }
-        );
+        poseDetector = await poseDetection.createDetector(poseDetection.SupportedModels.MoveNet, { modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING });
       }
       const poses = await poseDetector.estimatePoses(video);
       if (poses.length && poses[0].keypoints) {
-        const pts = poses[0].keypoints.filter(k => k.score > 0.2);
+        const pts = poses[0].keypoints.filter(k => k.score > 0.25);
         if (pts.length >= 3) {
-          const xs = pts.map(k => k.x), ys = pts.map(k => k.y);
-          const pad = 32;
-          const x = Math.max(0, Math.min(...xs) - pad);
-          const y = Math.max(0, Math.min(...ys) - pad);
-          const x2 = Math.min(canvas.width, Math.max(...xs) + pad);
-          const y2 = Math.min(canvas.height, Math.max(...ys) + pad);
-          poseSeenAt = Date.now();
-          poseBox = { x, y, w: Math.max(10, x2 - x), h: Math.max(10, y2 - y), pts };
+          const xs = pts.map(k => k.x), ys = pts.map(k => k.y), pad = 32;
+          const x = Math.max(0, Math.min(...xs) - pad), y = Math.max(0, Math.min(...ys) - pad);
+          const x2 = Math.min(canvas.width, Math.max(...xs) + pad), y2 = Math.min(canvas.height, Math.max(...ys) + pad);
+          const w = Math.max(10, x2 - x), h = Math.max(10, y2 - y);
+          poseSeenAt = Date.now(); poseBox = { x, y, w, h, pts };
+          fallDetected = (w / h) > 1.55;
+          if (fallDetected && !inWarmup() && Date.now() - lastFallAt > 15000) {
+            lastFallAt = Date.now();
+            addEvent('تحذير: رصد وضعية سقوط أو استلقاء مفاجئ', 'سقوط', { withClip: true, badge: 'fall' });
+          }
           return;
         }
       }
-      if (Date.now() - poseSeenAt > 1200) poseBox = null;
-    } catch {
-      if (Date.now() - poseSeenAt > 1200) poseBox = null;
-    } finally { poseBusy = false; }
+      if (Date.now() - poseSeenAt > 1200) { poseBox = null; fallDetected = false; }
+    } catch { if (Date.now() - poseSeenAt > 1200) { poseBox = null; fallDetected = false; } }
+    finally { poseBusy = false; }
   }
 
-  function drawZones() {
+  function drawOverlays() {
     zones.forEach(z => {
       ctx.strokeStyle = '#f0b429'; ctx.lineWidth = 3; ctx.setLineDash([10, 6]);
       ctx.strokeRect(z.x * canvas.width, z.y * canvas.height, z.w * canvas.width, z.h * canvas.height);
@@ -514,60 +679,42 @@
       ctx.setLineDash([]); ctx.fillStyle = '#f85149'; ctx.font = 'bold 16px sans-serif';
       ctx.fillText('تجاهل', z.x * canvas.width + 8, z.y * canvas.height + 22);
     });
-  }
-
-  // --- وصف المشهد بـ Gemini مع حد زمني ---
-  async function describeScene() {
-    const key = localStorage.getItem('geminiKey');
-    if (!key || !running) return null;
-    const mdl = $('modelName').value || 'gemini-2.0-flash';
-    try {
-      const img = snapshot().split(',')[1];
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(key)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              { text: 'اوصف المشهد ده بالعربي المصري في جملة أو جملتين: مين موجود، بيعمل إيه، وفيه حاجة غريبة ولا لأ.' },
-              { inline_data: { mime_type: 'image/jpeg', data: img } }
-            ]
-          }]
-        })
-      });
-      if (!r.ok) return null;
-      const j = await r.json();
-      return j.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
-    } catch { return null; }
-  }
-
-  async function safeDescribeScene() {
-    const now = Date.now();
-    if (describing || now - lastDescribeAt < 20000) return null;
-    describing = true;
-    lastDescribeAt = now;
-    try { return await describeScene(); } finally { describing = false; }
+    tripwires.forEach((l, i) => {
+      ctx.strokeStyle = '#ff9f1c'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(l.x1 * canvas.width, l.y1 * canvas.height); ctx.lineTo(l.x2 * canvas.width, l.y2 * canvas.height); ctx.stroke();
+      ctx.fillStyle = '#ff9f1c'; ctx.font = 'bold 15px sans-serif';
+      ctx.fillText(`خط ${i + 1}`, l.x1 * canvas.width + 6, l.y1 * canvas.height - 6);
+    });
+    if (drawMode === 'tripwire' && drawStart) {
+      ctx.strokeStyle = '#ff9f1c'; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(drawStart.x * canvas.width, drawStart.y * canvas.height);
+      ctx.lineTo((drawStart.curX ?? drawStart.x) * canvas.width, (drawStart.curY ?? drawStart.y) * canvas.height); ctx.stroke();
+      ctx.setLineDash([]);
+    }
   }
 
   // --- الحلقة الرئيسية ---
   async function loop() {
-    if (!running || loopBusy) return;
+    if (!running || pausedByTab || loopBusy) return;
     loopBusy = true;
     const t0 = performance.now();
     try {
-      const preds = await model.detect(video);
+      detCtx.drawImage(video, 0, 0, detCan.width, detCan.height);
+      const rawPreds = await model.detect(detCan);
+      lastFrameAt = Date.now();
+      const sx = canvas.width / detCan.width, sy = canvas.height / detCan.height;
+      const preds = rawPreds.map(p => ({ ...p, bbox: [p.bbox[0] * sx, p.bbox[1] * sy, p.bbox[2] * sx, p.bbox[3] * sy] }));
+
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      drawZones();
+      drawOverlays();
 
       const conf = $('conf').value / 100;
-      const people = [];
-      const seenLabels = [];
-
+      const people = [], seenLabels = [];
       preds.forEach(p => {
         if (p.score >= 0.35) seenLabels.push(`${p.class} ${Math.round(p.score * 100)}%`);
         if (p.class === 'person' && p.score >= conf) {
-          const z = zoneOf(p.bbox);
-          if (z) people.push({ bbox: p.bbox, score: p.score, zone: z });
+          const z = zoneInfo(p.bbox);
+          if (z) people.push({ bbox: p.bbox, score: p.score, zone: z, sig: extractColorSig(p.bbox) });
         } else if (p.score >= 0.65) {
           const [x, y, w, h] = p.bbox;
           ctx.strokeStyle = '#58a6ff'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
@@ -575,42 +722,63 @@
         }
       });
 
+      updateWatchedObjects(preds);
+      updateHeatmap(people);
+
       checkPose();
       if (poseOn && poseBox) {
         const pb = [poseBox.x, poseBox.y, poseBox.w, poseBox.h];
-        const overlapsPerson = people.some(p => iou(p.bbox, pb) > 0.2);
-        if (!overlapsPerson && people.length === 0) {
-          const z = zoneOf(pb);
-          if (z) people.push({ bbox: pb, score: 0.85, zone: z });
+        if (!people.some(p => iou(p.bbox, pb) > 0.2) && people.length === 0) {
+          const z = zoneInfo(pb);
+          if (z) people.push({ bbox: pb, score: 0.85, zone: z, sig: extractColorSig(pb) });
         }
-        ctx.fillStyle = '#00e5ff';
+        ctx.fillStyle = fallDetected ? '#ff4d4d' : '#00e5ff';
         poseBox.pts.forEach(k => { ctx.beginPath(); ctx.arc(k.x, k.y, 4, 0, Math.PI * 2); ctx.fill(); });
       }
 
       const seen = new Set();
       const cooldownMs = Math.max(2, Number($('cooldown').value) || 6) * 1000;
+      const loiterMs = Math.max(5, Number($('loiterSec').value) || 20) * 1000;
+      const warmup = inWarmup();
 
       people.forEach(p => {
-        let best = null, bestV = 0.25;
+        let best = null, bestScore = 0.2;
         tracks.forEach((t, id) => {
-          const v = iou(t.bbox, p.bbox);
-          if (v > bestV && !seen.has(id)) { bestV = v; best = id; }
+          if (seen.has(id)) return;
+          const predBox = [t.bbox[0] + t.vx, t.bbox[1] + t.vy, t.bbox[2], t.bbox[3]];
+          const v = Math.max(iou(t.bbox, p.bbox), iou(predBox, p.bbox));
+          const colorBonus = colorDist(t.sig, p.sig) < 35 ? 0.15 : 0;
+          const total = v + colorBonus;
+          if (total > bestScore) { bestScore = total; best = id; }
         });
+        const cx = p.bbox[0] + p.bbox[2] / 2, cy = p.bbox[1] + p.bbox[3] / 2;
+
         if (best === null) {
           best = nextId++;
-          enterTotal++;
-          $('enterCount').textContent = enterTotal;
-          tracks.set(best, { bbox: p.bbox, missed: 0, score: p.score, zone: p.zone, isOwner: false });
-          const now = Date.now();
-          const quiet = now - lastAlertAt < cooldownMs;
-          if (!quiet) lastAlertAt = now;
-          addEvent(`دخل شخص رقم ${best}`, p.zone === 'الكل' ? null : p.zone, true, quiet, 'alert');
-          if ($('autoDescribe').checked) {
-            safeDescribeScene().then(d => { if (d) addEvent(`وصف AI: ${d}`, null, false, true); });
+          if (!warmup) { enterTotal++; $('enterCount').textContent = enterTotal; }
+          tracks.set(best, { bbox: p.bbox, cx, cy, vx: 0, vy: 0, missed: 0, score: p.score, zone: p.zone, sig: p.sig, isOwner: false, firstSeen: Date.now(), loiterAlerted: false });
+          if (!warmup) {
+            const now = Date.now(), quiet = now - lastAlertAt < cooldownMs;
+            if (!quiet) lastAlertAt = now;
+            addEvent(`دخل شخص رقم ${best}`, p.zone.name === 'الكل' ? null : p.zone.name, { withClip: p.zone.clip, quiet, badge: 'alert' });
           }
         } else {
           const cur = tracks.get(best);
-          tracks.set(best, { ...cur, bbox: p.bbox, missed: 0, score: p.score, zone: p.zone });
+          tripwires.forEach((l, li) => {
+            if (segmentsIntersect(cur.cx, cur.cy, cx, cy, l.x1 * canvas.width, l.y1 * canvas.height, l.x2 * canvas.width, l.y2 * canvas.height)) {
+              if (!warmup && Date.now() - (cur.lastCross || 0) > 2500) {
+                cur.lastCross = Date.now(); crossTotal++; $('crossCount').textContent = crossTotal;
+                addEvent(`عبور خط رقم ${li + 1} بواسطة شخص ${best}`, 'عبور', { withClip: true, badge: 'alert' });
+              }
+            }
+          });
+          if (!cur.isOwner && !cur.loiterAlerted && !warmup && (Date.now() - cur.firstSeen) >= loiterMs) {
+            cur.loiterAlerted = true;
+            addEvent(`بقاء طويل لشخص رقم ${best} (${Math.round(loiterMs / 1000)}ث)`, p.zone.name, { withClip: true, badge: 'alert' });
+          }
+          const vx = (p.bbox[0] - cur.bbox[0]) * 0.6 + cur.vx * 0.4;
+          const vy = (p.bbox[1] - cur.bbox[1]) * 0.6 + cur.vy * 0.4;
+          tracks.set(best, { ...cur, bbox: p.bbox, cx, cy, vx, vy, missed: 0, score: p.score, zone: p.zone, sig: p.sig || cur.sig });
         }
         seen.add(best);
       });
@@ -618,9 +786,10 @@
       tracks.forEach((t, id) => {
         if (!seen.has(id)) {
           t.missed++;
-          if (t.missed > 25) {
+          t.bbox = [t.bbox[0] + t.vx * 0.5, t.bbox[1] + t.vy * 0.5, t.bbox[2], t.bbox[3]];
+          if (t.missed > 22) {
             tracks.delete(id);
-            addEvent(t.isOwner ? 'خرج عرفان' : `خرج شخص رقم ${id}`, null, false, true);
+            if (!warmup) addEvent(t.isOwner ? 'خرج عرفان' : `خرج شخص رقم ${id}`, null, { quiet: true });
           }
         }
       });
@@ -629,7 +798,7 @@
       tracks.forEach((t, id) => {
         if (t.isOwner) ownerVisible = true; else strangerCount++;
         const [x, y, w, h] = t.bbox;
-        const color = t.isOwner ? '#58a6ff' : '#3fb950';
+        const color = fallDetected ? '#ff4d4d' : (t.isOwner ? '#58a6ff' : '#3fb950');
         ctx.strokeStyle = color; ctx.lineWidth = Math.max(3, canvas.width / 220);
         ctx.strokeRect(x, y, w, h);
         ctx.fillStyle = color; ctx.font = `bold ${Math.max(16, Math.round(canvas.width / 32))}px sans-serif`;
@@ -638,199 +807,166 @@
 
       const count = tracks.size;
       $('nowCount').textContent = count;
-      if (count > maxPeople) { maxPeople = count; $('maxCount').textContent = maxPeople; }
+      if (!warmup && count > maxPeople) { maxPeople = count; $('maxCount').textContent = maxPeople; }
       $('motionPct').textContent = motionPercent() + '%';
+      $('tensors').textContent = tf.memory().numTensors;
       checkOwnerOnTracks();
 
-      if (strangerCount > 0) {
-        $('hud').textContent = `تحذير: ${strangerCount} غير معروف`;
-        $('status').textContent = ownerVisible
-          ? `أنت موجود ومعك ${strangerCount} شخص آخر أمام الكاميرا`
-          : `فيه ${strangerCount} شخص أمام الكاميرا الآن`;
-      } else if (ownerVisible) {
-        $('hud').textContent = 'عرفان موجود';
-        $('status').textContent = 'ده أنت يا عرفان، المراقبة شغالة بهدوء';
-      } else {
-        $('hud').textContent = inSchedule() ? 'مفيش حد' : 'خارج الجدول';
-        $('status').textContent = `المراقبة شغالة، شايفة: ${seenLabels.join(' | ') || 'لا شيء'}`;
-      }
+      if (warmup) { $('hud').textContent = 'معايرة...'; $('status').textContent = 'جاري معايرة الخلفية...'; }
+      else if (fallDetected) { $('hud').textContent = 'تحذير سقوط!'; $('status').textContent = 'تم رصد وضعية سقوط محتملة'; }
+      else if (strangerCount > 0) { $('hud').textContent = `تحذير: ${strangerCount} غير معروف`; $('status').textContent = ownerVisible ? `أنت موجود ومعك ${strangerCount} شخص آخر` : `فيه ${strangerCount} شخص أمام الكاميرا`; }
+      else if (ownerVisible) { $('hud').textContent = 'عرفان موجود'; $('status').textContent = 'ده أنت يا عرفان، المراقبة شغالة بهدوء'; }
+      else { $('hud').textContent = inSchedule() ? 'مفيش حد' : 'خارج الجدول'; $('status').textContent = `المراقبة شغالة، شايفة: ${seenLabels.join(' | ') || 'لا شيء'}`; }
 
       frames++;
       if (Date.now() - fpsAt >= 1000) { $('fps').textContent = frames; frames = 0; fpsAt = Date.now(); }
     } finally {
       loopBusy = false;
-      if (running) {
-        const wait = Math.max(0, 60 - (performance.now() - t0));
-        loopTimer = setTimeout(() => requestAnimationFrame(loop), wait);
-      }
+      if (running && !pausedByTab) loopTimer = setTimeout(() => requestAnimationFrame(loop), Math.max(0, 60 - (performance.now() - t0)));
     }
   }
 
-  // --- الرسم على الشاشة ---
-  function pos(e) {
-    const r = canvas.getBoundingClientRect();
-    return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
-  }
+  document.addEventListener('visibilitychange', () => {
+    if (!running) return;
+    pausedByTab = document.hidden;
+    if (!pausedByTab) { prevFrame = null; lastFrameAt = Date.now(); loop(); }
+    else clearTimeout(loopTimer);
+  });
+
+  // --- الرسم ---
+  function pos(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; }
   canvas.addEventListener('pointerdown', e => { if (drawMode) drawStart = pos(e); });
+  canvas.addEventListener('pointermove', e => { if (drawMode === 'tripwire' && drawStart) { const p = pos(e); drawStart.curX = p.x; drawStart.curY = p.y; } });
   canvas.addEventListener('pointerup', e => {
     if (!drawMode || !drawStart) return;
     const p = pos(e);
-    const rect = {
-      x: Math.min(drawStart.x, p.x), y: Math.min(drawStart.y, p.y),
-      w: Math.abs(p.x - drawStart.x), h: Math.abs(p.y - drawStart.y),
-      name: $('zoneName').value
-    };
-    if (rect.w > 0.04 && rect.h > 0.04) {
-      if (drawMode === 'zone') {
-        zones.push(rect);
-        localStorage.setItem('zones', JSON.stringify(zones));
-        $('status').textContent = `اتعملت منطقة مراقبة: ${rect.name}`;
-      } else {
-        ignores.push(rect);
-        localStorage.setItem('ignores', JSON.stringify(ignores));
-        $('status').textContent = 'اتعملت منطقة تجاهل';
+    if (drawMode === 'tripwire') {
+      if (Math.hypot(p.x - drawStart.x, p.y - drawStart.y) > 0.06) {
+        tripwires.push({ x1: clamp01(drawStart.x), y1: clamp01(drawStart.y), x2: clamp01(p.x), y2: clamp01(p.y) });
+        localStorage.setItem('tripwires', JSON.stringify(tripwires));
+        renderZones(); $('status').textContent = 'تم إضافة خط عبور';
       }
-      renderZones();
+    } else {
+      const rect = clampRect({ x: Math.min(drawStart.x, p.x), y: Math.min(drawStart.y, p.y), w: Math.abs(p.x - drawStart.x), h: Math.abs(p.y - drawStart.y), name: $('zoneName').value, clip: $('zoneClip').checked });
+      if (rect.w > 0.04 && rect.h > 0.04) {
+        if (drawMode === 'zone') { zones.push(rect); localStorage.setItem('zones', JSON.stringify(zones)); $('status').textContent = `منطقة مراقبة: ${rect.name}`; }
+        else { ignores.push(rect); localStorage.setItem('ignores', JSON.stringify(ignores)); $('status').textContent = 'منطقة تجاهل'; }
+        renderZones();
+      }
     }
     drawMode = null; drawStart = null;
-    $('addZone').classList.remove('on'); $('addIgnore').classList.remove('on');
+    ['addZone', 'addIgnore', 'addTripwire'].forEach(id => $(id).classList.remove('on'));
   });
 
   // --- الأزرار ---
-  $('addZone').onclick = e => { drawMode = 'zone'; e.target.classList.add('on'); $('addIgnore').classList.remove('on'); $('status').textContent = `اسحب حوالين ${$('zoneName').value}`; };
-  $('addIgnore').onclick = e => { drawMode = 'ignore'; e.target.classList.add('on'); $('addZone').classList.remove('on'); $('status').textContent = 'اسحب حوالين المنطقة اللي عايز تتجاهلها'; };
-  $('clearZones').onclick = () => {
-    zones = []; ignores = [];
-    localStorage.removeItem('zones'); localStorage.removeItem('ignores');
-    renderZones();
-    $('status').textContent = 'اتمسحت كل المناطق، المراقبة على الشاشة كلها';
-  };
+  function setDraw(mode, btnId, msg) {
+    drawMode = mode;
+    ['addZone', 'addIgnore', 'addTripwire'].forEach(id => $(id).classList.toggle('on', id === btnId));
+    $('status').textContent = msg;
+  }
+  $('addZone').onclick = () => setDraw('zone', 'addZone', `اسحب حوالين ${$('zoneName').value}`);
+  $('addIgnore').onclick = () => setDraw('ignore', 'addIgnore', 'اسحب حوالين المنطقة المراد تجاهلها');
+  $('addTripwire').onclick = () => setDraw('tripwire', 'addTripwire', 'اسحب لرسم خط عبور عبر الباب أو الممر');
+  $('clearZones').onclick = () => { zones = []; ignores = []; tripwires = []; ['zones', 'ignores', 'tripwires'].forEach(k => localStorage.removeItem(k)); renderZones(); };
 
   $('start').onclick = async e => {
     if (running) {
-      running = false;
-      clearTimeout(loopTimer);
+      running = false; clearTimeout(loopTimer); clearInterval(watchdogTimer); tracks.clear(); watchItems.clear();
       if (ringRec && ringRec.state === 'recording') ringRec.stop();
       if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
-      e.target.textContent = 'تشغيل المراقبة';
-      $('dot').classList.remove('live');
-      $('hud').textContent = 'متوقفة';
-      $('status').textContent = 'المراقبة متوقفة';
+      e.target.textContent = 'تشغيل المراقبة'; $('dot').classList.remove('live');
+      $('hud').textContent = 'متوقفة'; $('status').textContent = 'المراقبة متوقفة';
       return;
     }
     try {
-      $('status').textContent = 'جاري تشغيل الكاميرا وتحميل الذكاء الاصطناعي...';
+      $('status').textContent = 'جاري تهيئة المحرك البصري وتشغيل الكاميرا...';
       if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
       await startCamera();
-      if (!model) { await tf.ready(); model = await cocoSsd.load({ base: 'mobilenet_v2' }); }
-      running = true;
-      e.target.textContent = 'إيقاف المراقبة';
-      $('dot').classList.add('live');
-      loop();
-    } catch (err) {
-      const msgs = {
-        NotAllowedError: 'المتصفح رفض إذن الكاميرا. اسمح بها من علامة القفل جنب الرابط.',
-        NotFoundError: 'مش لاقي كاميرا متصلة بالجهاز.',
-        NotReadableError: 'الكاميرا مشغولة في برنامج تاني.',
-        OverconstrainedError: 'الكاميرا مش قابلة الإعدادات دي، جرب تاني.'
-      };
-      $('status').textContent = msgs[err.name] || `حصلت مشكلة: ${err.message}`;
-    }
+      if (!model) {
+        await tf.ready();
+        if (tf.getBackend() !== 'webgl') { try { await tf.setBackend('webgl'); } catch {} }
+        model = await cocoSsd.load({ base: 'mobilenet_v2' });
+      }
+      startedAt = Date.now(); running = true; pausedByTab = false;
+      e.target.textContent = 'إيقاف المراقبة'; $('dot').classList.add('live');
+      startWatchdog(); loop();
+    } catch (err) { $('status').textContent = `تعذر التشغيل: ${err.message || err.name}`; }
   };
 
   const tog = (id, fn) => { $(id).onclick = e => fn(e.target); };
-  tog('sound', b => { soundOn = !soundOn; b.textContent = 'الصوت: ' + (soundOn ? 'شغال' : 'مقفول'); b.classList.toggle('on', soundOn); });
-  tog('voice', b => { voiceOn = !voiceOn; b.textContent = 'النطق: ' + (voiceOn ? 'شغال' : 'مقفول'); b.classList.toggle('on', voiceOn); if (voiceOn) speak('النطق شغال'); });
   tog('night', b => { nightOn = !nightOn; video.style.filter = nightOn ? 'brightness(1.8) contrast(1.2)' : 'none'; b.textContent = 'وضع الليل: ' + (nightOn ? 'شغال' : 'مقفول'); b.classList.toggle('on', nightOn); });
-  tog('poseToggle', b => { poseOn = !poseOn; if (!poseOn) poseBox = null; b.textContent = 'كشف الوضعية: ' + (poseOn ? 'شغال' : 'مقفول'); b.classList.toggle('on', poseOn); });
+  tog('heatToggle', b => { heatOn = !heatOn; heatCanvas.style.display = heatOn ? 'block' : 'none'; b.textContent = 'خريطة الحرارة: ' + (heatOn ? 'شغال' : 'مقفول'); b.classList.toggle('on', heatOn); });
+  tog('objWatchToggle', b => { objWatchOn = !objWatchOn; if (!objWatchOn) watchItems.clear(); b.textContent = 'أجسام متروكة/مفقودة: ' + (objWatchOn ? 'شغال' : 'مقفول'); b.classList.toggle('on', objWatchOn); });
+  tog('poseToggle', b => { poseOn = !poseOn; if (!poseOn) { poseBox = null; fallDetected = false; } b.textContent = 'الوضعية والسقوط: ' + (poseOn ? 'ذكي' : 'مقفول'); b.classList.toggle('on', poseOn); });
+  tog('privacyBlur', b => { privacyBlur = !privacyBlur; b.textContent = 'تمويه المجهول: ' + (privacyBlur ? 'شغال' : 'مقفول'); b.classList.toggle('on', privacyBlur); });
   tog('front', async b => { useFront = !useFront; b.textContent = 'الكاميرا: ' + (useFront ? 'أمامية' : 'خلفية'); if (running) await startCamera(); });
 
   $('learnFace').onclick = async () => {
-    if (!running) { $('status').textContent = 'شغّل المراقبة الأول وقف قدام الكاميرا'; return; }
-    $('status').textContent = 'جاري تحميل نموذج الوجوه... خليك ثابت قدام الكاميرا';
+    if (!running) { $('status').textContent = 'شغّل المراقبة الأول'; return; }
+    $('status').textContent = 'جاري التقاط 3 عينات لوجهك...';
     try {
       await loadFace();
-      const d = await readFace();
-      if (!d) { $('status').textContent = 'مش شايف وشك، حسّن الإضاءة وحاول تاني'; return; }
-      myFace = d;
-      localStorage.setItem('myFace', JSON.stringify(Array.from(d)));
-      $('status').textContent = 'حفظت وشك يا عرفان';
-      speak('حفظت وشك يا عرفان');
-    } catch (e) { $('status').textContent = `مشكلة في تعلم الوجه: ${e.message}`; }
+      const samples = [];
+      for (let i = 0; i < 3; i++) { const d = await readFaceFromCanvas(video); if (d) samples.push(d); await new Promise(r => setTimeout(r, 350)); }
+      if (!samples.length) { $('status').textContent = 'لم يتم التقاط الوجه'; return; }
+      myFace = averageDescriptors(samples);
+      localStorage.setItem('myFace', JSON.stringify(Array.from(myFace)));
+      $('status').textContent = `تم حفظ وجهك (${samples.length} عينات)`;
+    } catch (e) { $('status').textContent = `مشكلة: ${e.message}`; }
   };
-  $('forgetFace').onclick = () => {
-    myFace = null;
-    tracks.forEach(t => t.isOwner = false);
-    localStorage.removeItem('myFace');
-    $('status').textContent = 'تم نسيان الوجه';
+  $('forgetFace').onclick = () => { myFace = null; tracks.forEach(t => t.isOwner = false); localStorage.removeItem('myFace'); $('status').textContent = 'تم نسيان الوجه'; };
+  $('snapNow').onclick = () => { if (!running) { $('status').textContent = 'شغّل المراقبة الأول'; return; } addEvent('لقطة يدوية', 'يدوي', { quiet: true }); };
+  $('notifyBtn').onclick = async () => { if ('Notification' in window) { const p = await Notification.requestPermission(); $('status').textContent = p === 'granted' ? 'الإشعارات اتفعلت' : 'الإشعارات مرفوضة'; } };
+
+  $('verifyChain').onclick = async () => {
+    const asc = await dbListAsc(500);
+    if (!asc.length) { $('status').textContent = 'السجل فارغ'; return; }
+    let prev = 'GENESIS';
+    for (let i = 0; i < asc.length; i++) {
+      const r = asc[i];
+      if (!r.hash) continue;
+      if (r.prevHash !== prev) { $('status').textContent = `تحذير: كسر في سلسلة التجزئة عند السجل رقم ${i + 1}`; return; }
+      const expected = await computeEventHash(r);
+      if (expected !== r.hash) { $('status').textContent = `تحذير: تم تعديل بيانات السجل رقم ${i + 1}`; return; }
+      prev = r.hash;
+    }
+    $('status').textContent = `سلسلة SHA-256 سليمة 100% (${asc.length} حدث)`;
   };
 
-  $('snapNow').onclick = () => {
-    if (!running) { $('status').textContent = 'شغّل المراقبة الأول'; return; }
-    addEvent('لقطة يدوية', 'يدوي', false, true);
-  };
-
-  $('notifyBtn').onclick = async () => {
-    if (!('Notification' in window)) { $('status').textContent = 'المتصفح لا يدعم الإشعارات'; return; }
-    const p = await Notification.requestPermission();
-    $('status').textContent = p === 'granted' ? 'الإشعارات اتفعلت' : 'الإشعارات مرفوضة';
-  };
-
-  $('saveKey').onclick = () => {
-    localStorage.setItem('geminiKey', $('apiKey').value.trim());
-    localStorage.setItem('geminiModel', $('modelName').value);
-    localStorage.setItem('autoDescribe', $('autoDescribe').checked ? '1' : '0');
-    $('status').textContent = 'اتحفظت إعدادات Gemini محليًا على جهازك';
-  };
-
-  $('describeBtn').onclick = async () => {
-    if (!running) { $('status').textContent = 'شغّل المراقبة الأول'; return; }
-    if (!localStorage.getItem('geminiKey')) { $('status').textContent = 'أضف مفتاح Gemini واحفظه الأول'; return; }
-    $('status').textContent = 'جاري وصف المشهد...';
-    const d = await describeScene();
-    $('status').textContent = d || 'تعذر الوصف، تأكد من المفتاح والاتصال';
-    if (d) { addEvent(`وصف المشهد: ${d}`, null, false, true); speak(d); }
-  };
-
-  $('exportBtn').onclick = () => {
-    const data = { log: safeJson('camLog', []), zones, ignores, exportedAt: new Date().toISOString() };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url; a.download = 'irfan-camera-backup.json'; a.click();
+  $('exportBtn').onclick = async () => {
+    const items = (await dbListAsc(300)).reverse().map(({ ts, day, time, text, zone, badge, prevHash, hash }) => ({ ts, day, time, text, zone, badge, prevHash, hash }));
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ log: items, zones, ignores, tripwires, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'irfan-camera-v7-backup.json'; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    $('status').textContent = 'اتنزلت نسخة من السجل والمناطق';
   };
 
   $('importFile').onchange = e => {
     const f = e.target.files[0]; if (!f) return;
-    f.text().then(t => {
+    f.text().then(async t => {
       try {
         const d = JSON.parse(t);
-        if (Array.isArray(d.log)) localStorage.setItem('camLog', JSON.stringify(d.log));
-        if (Array.isArray(d.zones)) { zones = d.zones; localStorage.setItem('zones', JSON.stringify(zones)); }
-        if (Array.isArray(d.ignores)) { ignores = d.ignores; localStorage.setItem('ignores', JSON.stringify(ignores)); }
-        renderZones();
-        renderSavedLog();
-        $('status').textContent = 'اترجعت النسخة وتحدثت فورًا';
-      } catch { $('status').textContent = 'الملف مش نسخة صحيحة'; }
+        if (Array.isArray(d.zones)) { zones = d.zones.map(clampRect).filter(r => r.w > 0.02 && r.h > 0.02); localStorage.setItem('zones', JSON.stringify(zones)); }
+        if (Array.isArray(d.ignores)) { ignores = d.ignores.map(clampRect).filter(r => r.w > 0.02 && r.h > 0.02); localStorage.setItem('ignores', JSON.stringify(ignores)); }
+        if (Array.isArray(d.tripwires)) { tripwires = d.tripwires.map(l => ({ x1: clamp01(l.x1), y1: clamp01(l.y1), x2: clamp01(l.x2), y2: clamp01(l.y2) })); localStorage.setItem('tripwires', JSON.stringify(tripwires)); }
+        if (Array.isArray(d.log)) {
+          for (const ev of d.log.slice(0, 150)) {
+            const rec = { ts: ev.ts || Date.now(), day: ev.day || '', time: ev.time || '', text: String(ev.text || ''), zone: ev.zone || null, badge: ev.badge || '', prevHash: lastChainHash, hash: '', photo: null, clip: null };
+            rec.hash = await computeEventHash(rec); lastChainHash = rec.hash;
+            await dbAddEvent(rec);
+          }
+        }
+        renderZones(); await renderSavedLog(); $('status').textContent = 'تم استيراد النسخة بنجاح';
+      } catch { $('status').textContent = 'الملف غير صالح'; }
     });
   };
 
-  $('clearLog').onclick = () => {
-    while (blobUrls.length) URL.revokeObjectURL(blobUrls.pop());
-    $('log').innerHTML = '';
-    localStorage.removeItem('camLog');
-  };
-
-  $('wipeBtn').onclick = () => {
-    while (blobUrls.length) URL.revokeObjectURL(blobUrls.pop());
-    ['camLog', 'zones', 'ignores', 'myFace', 'geminiKey', 'geminiModel', 'autoDescribe', 'cooldown', 'schedOn', 'schedFrom', 'schedTo']
+  $('clearLog').onclick = async () => { releaseAllUrls(); $('log').innerHTML = ''; await dbClearEvents(); };
+  $('wipeBtn').onclick = async () => {
+    releaseAllUrls();
+    ['zones', 'ignores', 'tripwires', 'myFace', 'cooldown', 'warmupSec', 'loiterSec', 'objHoldSec', 'faceThresh', 'schedOn', 'schedFrom', 'schedTo']
       .forEach(k => localStorage.removeItem(k));
-    zones = []; ignores = []; myFace = null;
-    $('apiKey').value = '';
-    renderZones();
-    $('log').innerHTML = '';
-    $('status').textContent = 'اتمسحت كل البيانات المحلية';
+    zones = []; ignores = []; tripwires = []; myFace = null; watchItems.clear();
+    renderZones(); $('log').innerHTML = ''; await dbClearEvents(); $('status').textContent = 'تم حذف كل البيانات المحلية';
   };
 })();
 </script>
