@@ -774,7 +774,7 @@
     faceReady = true;
   }
   async function readFaceFromCanvas(src) {
-    const d = await faceapi.detectSingleFace(src, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks(true).withFaceDescriptor();
+    const d = await faceapi.detectSingleFace(src, new faceapi.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:0.25})).withFaceLandmarks(true).withFaceDescriptor();
     return d ? d.descriptor : null;
   }
   function averageDescriptors(list) {
@@ -795,7 +795,7 @@
       const sw = Math.min(canvas.width - sx, bw + pad * 2), sh = Math.min(canvas.height - sy, bh + pad * 2);
       faceCan.width = Math.max(64, sw); faceCan.height = Math.max(64, sh);
       faceCtx.drawImage(video, sx, sy, sw, sh, 0, 0, faceCan.width, faceCan.height);
-      const det = await faceapi.detectSingleFace(faceCan, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks(true).withFaceDescriptor();
+      const det = await faceapi.detectSingleFace(faceCan, new faceapi.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:0.25})).withFaceLandmarks(true).withFaceDescriptor();
       if (det) {
         let s = 0;
         for (let i = 0; i < det.descriptor.length; i++) { const x = det.descriptor[i] - myFace[i]; s += x * x; }
@@ -1486,7 +1486,7 @@
       for(const src of PHOTOS){
         const img=new Image();img.src=src;
         await img.decode().catch(()=>{});
-        const d=await faceapi.detectSingleFace(img,new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks(true).withFaceDescriptor();
+        const d=await faceapi.detectSingleFace(img,new faceapi.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:0.25})).withFaceLandmarks(true).withFaceDescriptor();
         if(d)samples.push(d.descriptor);
       }
       if(samples.length){
@@ -1500,19 +1500,19 @@
     learning=false;
   }
   async function checkFace(){
-    if(faceBusy||Date.now()-lastFaceCheck<2000||typeof faceapi==='undefined')return;
+    if(faceBusy||Date.now()-lastFaceCheck<700||typeof faceapi==='undefined')return;
     if(!video.videoWidth)return;
     faceBusy=true;lastFaceCheck=Date.now();
     try{
       await learnFromPhotos();
       const saved=JSON.parse(localStorage.getItem('myFace')||'null');
-      const det=await faceapi.detectSingleFace(video,new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks(true).withFaceDescriptor();
+      const det=await faceapi.detectSingleFace(video,new faceapi.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:0.25})).withFaceLandmarks(true).withFaceDescriptor();
       const now=Date.now();
       if(!det){
         ownerSeen=false;$id('studyWho').textContent='محدش';
         if(running&&now>pausedUntil){
           if(!absentSince)absentSince=now;
-          if(now-absentSince>10000)alertUser('ارجع يا عرفان وكمل مذاكرة');
+          if(now-absentSince>6000)alertUser('ارجع يا عرفان وكمل مذاكرة');
         }
       }else{
         absentSince=0;
@@ -1520,7 +1520,7 @@
         if(saved){
           let sum=0;
           for(let i=0;i<det.descriptor.length;i++){const x=det.descriptor[i]-saved[i];sum+=x*x;}
-          isOwner=Math.sqrt(sum)<0.58;
+          isOwner=Math.sqrt(sum)<0.62;
         }
         ownerSeen=isOwner;
         $id('studyWho').textContent=isOwner?'عرفان':'شخص غريب';
@@ -1554,7 +1554,7 @@
       lastTick=now;
       $id('studyFocus').textContent=fmt(focusMs);
       $id('studyAway').textContent=fmt(awayMs);
-      if(now>pausedUntil&&absentSince&&now-absentSince>10000&&now-lastAlert>15000){
+      if(now>pausedUntil&&absentSince&&now-absentSince>6000&&now-lastAlert>15000){
         awayCount++;$id('studyCount').textContent=awayCount;
         alertUser('ارجع يا عرفان وكمل مذاكرة');
       }
